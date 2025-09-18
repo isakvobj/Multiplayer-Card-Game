@@ -1,0 +1,58 @@
+package no.ntnu.it1901.kortkompis.repository;
+
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class FileUserRepositoryTest {
+
+    @Test
+    void givenEmptyRepository_whenGetUser_shouldReturnNull(@TempDir Path tempDir) {
+        // Given
+        Path dataFilePath = tempDir.resolve("user_data.json");
+        var repository = assertDoesNotThrow(() -> new FileUserRepository(dataFilePath.toFile()));
+
+        // When / Then
+        assertNull(repository.getUser("user1"));
+    }
+
+    @Test
+    void givenExistingUser_whenGetUser_shouldReturnUserData(@TempDir Path tempDir) {
+        // Given
+        Path dataFilePath = tempDir.resolve("user_data.json");
+        var repository = assertDoesNotThrow(() -> new FileUserRepository(dataFilePath.toFile()));
+        assertDoesNotThrow(() -> {
+            repository.createUser(new UserData("test", "0123"));
+        });
+
+        // When / Then
+        var userData = repository.getUser("test");
+        assertNotNull(userData);
+        assertEquals("test", userData.getUsername());
+        assertEquals("0123", userData.getPassword());
+    }
+
+    @Test
+    void givenExistingRepository_whenLoad_shouldPersistUsers(@TempDir Path tempDir) {
+        // Given
+        Path dataFilePath = tempDir.resolve("user_data.json");
+        var repository1 = assertDoesNotThrow(() -> new FileUserRepository(dataFilePath.toFile()));
+        assertDoesNotThrow(() -> {
+            repository1.createUser(new UserData("test", "0123"));
+        });
+
+        // When
+        var repository2 = assertDoesNotThrow(() -> new FileUserRepository(dataFilePath.toFile()));
+
+        // Then
+        var userData = repository2.getUser("test");
+        assertNotNull(userData);
+        assertEquals("test", userData.getUsername());
+        assertEquals("0123", userData.getPassword());
+    }
+}

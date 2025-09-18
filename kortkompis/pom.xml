@@ -16,19 +16,32 @@
 
         <maven.surefire.version>3.5.4</maven.surefire.version>
         <junit.version>5.13.4</junit.version>
+        <mockito.version>5.19.0</mockito.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>${project.groupId}</groupId>
-                <artifactId>kortkompis-common</artifactId>
+                <artifactId>kortkompis-client-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>kortkompis-client-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>5.19.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -92,8 +105,8 @@
     </build>
 
     <modules>
-        <module>kortkompis-common</module>
-        <module>kortkompis-client</module>
-        <module>kortkompis-server</module>
+        <module>kortkompis-client-core</module>
+        <module>kortkompis-client-ui</module>
+        <module>kortkompis-client-persistence</module>
     </modules>
 </project>
