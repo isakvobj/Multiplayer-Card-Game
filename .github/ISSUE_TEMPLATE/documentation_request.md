@@ -1,6 +1,6 @@
 ---
 name: "Documentation request"
-about: "describe the documentation"
+about: "Describe the documentation"
 title: "[Documentation]: "
 labels: documentation
 assignees: ""

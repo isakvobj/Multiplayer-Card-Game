@@ -1,6 +1,6 @@
 ---
 name: "Feature request"
-about: "describe the enhancement"
+about: "Describe the enhancement"
 title: "[Feature]: "
 labels: enhancement
 assignees: ""

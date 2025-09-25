@@ -1,6 +1,6 @@
 ---
 name: "Testing request"
-about: "describe the tests"
+about: "Describe the tests"
 title: "[Testing]: "
 labels: testing
 assignees: ""
