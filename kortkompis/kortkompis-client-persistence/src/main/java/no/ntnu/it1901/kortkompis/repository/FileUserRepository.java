@@ -12,18 +12,45 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 import no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository;
 
-public class FileUserRepository implements UserRepository {
+public final class FileUserRepository implements UserRepository {
+
+    /**
+     * File where the user repository is stored.
+     */
     private final File dataFile;
+
+    /**
+     * Required to convert from json to object and object to json.
+     */
     private final ObjectMapper objectMapper;
+
+    /**
+     * Lock to prevent concurrent reads/writes to dataFile.
+     */
     private final ReentrantLock lock = new ReentrantLock();
 
+    /**
+     * Map of all users with username as key.
+     */
     private Map<String, UserData> users = new HashMap<>();
 
-    public FileUserRepository(String filename) throws IOException {
+    /**
+     * Opens a user repository with the given filename in the working directory.
+     * Creates a new file if it does not exist.
+     * @param filename the name of the user repository json file
+     * @throws IOException if an error occurs when opening the file
+     */
+    public FileUserRepository(final String filename) throws IOException {
         this(Paths.get(System.getProperty("user.dir"), filename).toFile());
     }
 
-    public FileUserRepository(File dataFile) throws IOException {
+    /**
+     * Opens a user repository with the given file.
+     * Creates a new file if it does not exist.
+     * @param dataFile the json file of the user repository json
+     * @throws IOException if an error occurs when opening the file
+     */
+    public FileUserRepository(final File dataFile) throws IOException {
         this.objectMapper = new ObjectMapper();
 
         this.dataFile = dataFile;
@@ -34,7 +61,7 @@ public class FileUserRepository implements UserRepository {
     }
 
     @Override
-    public UserData getUser(String username) {
+    public UserData getUser(final String username) {
         this.lock.lock();
         try {
             return this.users.get(username);
@@ -44,7 +71,7 @@ public class FileUserRepository implements UserRepository {
     }
 
     @Override
-    public void createUser(UserData user) throws IOException {
+    public void createUser(final UserData user) throws IOException {
         this.lock.lock();
         try {
             if (this.users.containsKey(user.getUsername())) {
@@ -57,13 +84,14 @@ public class FileUserRepository implements UserRepository {
         }
     }
 
-    private void saveUserData(Map<String, UserData> userData) throws IOException {
+    private void saveUserData(
+            final Map<String, UserData> userData) throws IOException {
         objectMapper.writeValue(dataFile, userData);
     }
 
     private Map<String, UserData> loadUserData() throws IOException {
-        Map<String, UserData> userData = objectMapper.readValue(dataFile, new TypeReference<Map<String, UserData>>() {
-        });
+        Map<String, UserData> userData = objectMapper.readValue(
+            dataFile, new TypeReference<Map<String, UserData>>() { });
         return userData;
     }
 

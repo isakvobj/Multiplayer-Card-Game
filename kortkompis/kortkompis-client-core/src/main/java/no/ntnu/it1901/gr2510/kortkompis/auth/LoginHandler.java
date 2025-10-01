@@ -6,7 +6,15 @@ import no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository;
 import java.io.IOException;
 
 public record LoginHandler(UserRepository repository) {
-    public UserData login(String username, String password) {
+
+    /**
+     * Checks if login is valid.
+     * @param username the given login username
+     * @param password the given login password
+     * @return the UserData of the user with the given username and password
+     * @throws IllegalArgumentException if username or password is invalid
+     */
+    public UserData login(final String username, final String password) {
         UserData user = repository.getUser(username);
         if (user == null) {
             throw new IllegalArgumentException("Invalid username");
@@ -17,9 +25,20 @@ public record LoginHandler(UserRepository repository) {
         return user;
     }
 
-    public void newUser(String username, String password, String confirmPassword) throws IOException {
+    /**
+     * Creates a new user.
+     * @param username the username of the user
+     * @param password the password of the user
+     * @param confirmPassword password confirmation
+     * @throws IOException if an error is occured when writing to the user file
+     * @throws IllegalArgumentException if username or password is invalid,
+     * or if confirmPassword does not match password
+     */
+    public void newUser(final String username, final String password,
+                        final String confirmPassword) throws IOException {
         if (!validUsername(username)) {
-            throw new IllegalArgumentException("Invalid username. Valid symbols in username: [0-9, a-z, A-Z, _]");
+            throw new IllegalArgumentException("Invalid username. Valid "
+                + "symbols in username: [0-9, a-z, A-Z, _]");
         }
         if (!validPassword(password)) {
             throw new IllegalArgumentException("Invalid password");
@@ -32,7 +51,7 @@ public record LoginHandler(UserRepository repository) {
         this.repository.createUser(user);
     }
 
-    private boolean validUsername(String username) {
+    private boolean validUsername(final String username) {
         if (username.isEmpty()) {
             return false;
         }
@@ -48,7 +67,7 @@ public record LoginHandler(UserRepository repository) {
         return true;
     }
 
-    private boolean validPassword(String password) {
+    private boolean validPassword(final String password) {
         if (password.isEmpty()) {
             return false;
         }

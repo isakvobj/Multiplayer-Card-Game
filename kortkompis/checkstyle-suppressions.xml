@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+
+<!DOCTYPE suppressions PUBLIC
+    "-//Puppy Crawl//DTD Suppressions 1.1//EN"
+    "http://checkstyle.sourceforge.net/dtds/suppressions_1_1.dtd">
+
+<suppressions>
+
+    <!-- Disable HiddenField rule to allow having parameters with same name as class variables -->
+    <suppress checks="HiddenField" files=".*.java"/>
+
+    <!-- Disable MethodNameCheck rule for test files to allow method names with underscores -->
+    <suppress checks="MethodNameCheck" files=".*Test.java"/>
+
+</suppressions>

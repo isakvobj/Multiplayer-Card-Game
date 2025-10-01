@@ -17,14 +17,24 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class LoginHandlerTest {
+public final class LoginHandlerTest {
+    /**
+     * Username used to test the login handler.
+     */
     private static final String TEST_USERNAME = "user1";
+
+    /**
+     * Password used to test the login handler.
+     */
     private static final String TEST_PASSWORD = "01234";
 
     @Test
-    void givenNonExistentUser_whenLogin_throwsError(@Mock UserRepository userRepository) {
+    void givenNonExistentUser_whenLogin_throwsError(
+            @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
@@ -37,13 +47,20 @@ public class LoginHandlerTest {
     }
 
     @Test
-    void givenExistingUser_whenLogin_succeeds(@Mock UserRepository userRepository) {
+    void givenExistingUser_whenLogin_succeeds(
+            @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
-        lenient().when(userRepository.getUser(TEST_USERNAME)).thenReturn(new UserData(TEST_USERNAME, TEST_PASSWORD));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
+        lenient()
+            .when(userRepository.getUser(TEST_USERNAME))
+            .thenReturn(new UserData(TEST_USERNAME, TEST_PASSWORD));
 
         // When
-        var userData = assertDoesNotThrow(() -> loginHandler.login(TEST_USERNAME, TEST_PASSWORD));
+        var userData = assertDoesNotThrow(
+            () -> loginHandler.login(TEST_USERNAME, TEST_PASSWORD)
+        );
 
         // Then
         assertEquals(TEST_USERNAME, userData.getUsername());
@@ -53,9 +70,12 @@ public class LoginHandlerTest {
     }
 
     @Test
-    void givenValidCredentials_whenRegister_succeeds(@Mock UserRepository userRepository) {
+    void givenValidCredentials_whenRegister_succeeds(
+            @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
 
         // When
         assertDoesNotThrow(() -> {
@@ -70,10 +90,13 @@ public class LoginHandlerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "test test", "test!"})
-    void givenInvalidUsername_whenRegister_throwsError(String username, @Mock UserRepository userRepository) {
+    @ValueSource(strings = { "", "test test", "test!" })
+    void givenInvalidUsername_whenRegister_throwsError(
+            final String username, @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
@@ -81,13 +104,19 @@ public class LoginHandlerTest {
         });
 
         // Then
-        assertEquals("Invalid username. Valid symbols in username: [0-9, a-z, A-Z, _]", exception.getMessage());
+        assertEquals(
+            "Invalid username. Valid symbols in username: [0-9, a-z, A-Z, _]",
+            exception.getMessage()
+        );
     }
 
     @Test
-    void givenInvalidPassword_whenRegister_throwsError(@Mock UserRepository userRepository) {
+    void givenInvalidPassword_whenRegister_throwsError(
+            @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
@@ -99,9 +128,12 @@ public class LoginHandlerTest {
     }
 
     @Test
-    void givenInvalidConfirmPassword_whenRegister_throwsError(@Mock UserRepository userRepository) {
+    void givenInvalidConfirmPassword_whenRegister_throwsError(
+            @Mock final UserRepository userRepository) {
         // Given
-        LoginHandler loginHandler = assertDoesNotThrow(() -> new LoginHandler(userRepository));
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
