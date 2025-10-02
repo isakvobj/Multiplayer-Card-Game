@@ -76,6 +76,10 @@
                     <mainClass>no.ntnu.it1901.gr2510.kortkompis.ClientApp</mainClass>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+            </plugin>
         </plugins>
     </build>
 </project>

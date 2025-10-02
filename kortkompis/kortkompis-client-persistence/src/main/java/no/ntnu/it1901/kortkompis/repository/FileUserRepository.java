@@ -96,7 +96,9 @@ public final class FileUserRepository implements UserRepository {
     }
 
     private void createEmptyUserData() throws IOException {
-        dataFile.createNewFile();
+        if (!dataFile.createNewFile()) {
+            throw new IOException("File should not exist");
+        }
         Map<String, UserData> emptyData = new HashMap<>();
         saveUserData(emptyData);
     }
