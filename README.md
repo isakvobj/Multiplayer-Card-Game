@@ -7,14 +7,24 @@ This repository contains our project work for IT1901 in fall 2025. The goal is t
 For more information about the application, visit [project README.md](kortkompis\README.md)
 
 ## Repository structure 
-- `kortkompis/` – the coding project, set up as a Maven multi-module project.
-  - `kortkompis-client/` – the client application (JavaFX GUI).
-  - `kortkompis-server/` – the server component.
-  - `kortkompis-common/` – shared code (domain logic, models, utilities).
+- `.github/` – GitHub configuration files and workflows(mostly templates).
+- `.vscode/` – workspace settings for VS Code.
 - `docs/` – project documentation.
+  - `assets/` – documentation resources.
   - `release1/` – documentation for the first delivery.
+  - `release2/` – documentation for the second delivery.
+  - `user-stories.md` – user stories.
+- `kortkompis/` – the coding project, set up as a Maven multi-module project.
+  - `kortkompis-client-core/` – the application layer (domain logic, models, utilities).
+  - `kortkompis-client-persistance/` – the data layer responsible for data.
+  - `kortkompis-client-ui/` – the presentation layer (JavaFX GUI).
+  - `checkstyle-suppressions.xml` – rules for code-style suppression.
+  - `pom.xml` – Maven parent configuration for all kortompis modules.
+  - `README.md` – project readme.
+- `.editorconfig` – shared code-style configuration. 
+- `.gitignore` – configuration for excluded files. 
+- `devfile.yaml` – Eclipse Che workspace configuration.
 - `README.md` – this file.
-- `.gitignore` – configuration for excluded files.
 
 ## Requirements
 - **Java**: version 21 or higher (tested with 23.0.1)
@@ -24,16 +34,15 @@ For more information about the application, visit [project README.md](kortkompis
 ## Build and Run
 The project is configured with **Maven**. From the `kortkompis/` root folder:
 
-- Build the entire project:
-  ```bash
-  mvn install
+```bash
+mvn install
 
-  #Run the client application:
-  mvn javafx:run -f kortkompis-client/pom.xml
-  
-  #Run tests (at least one test is included):
-  mvn test
-  ```
+# Run the client application:
+mvn javafx:run -f kortkompis-client-ui/pom.xml
+
+# Run tests:
+mvn verify
+```
 
 
 
