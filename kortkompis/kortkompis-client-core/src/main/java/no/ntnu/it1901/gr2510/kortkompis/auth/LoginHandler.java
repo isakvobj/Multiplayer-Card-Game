@@ -1,11 +1,50 @@
 package no.ntnu.it1901.gr2510.kortkompis.auth;
 
+import java.io.IOException;
+
+import de.mkammerer.argon2.Argon2;
+import de.mkammerer.argon2.Argon2Factory;
+
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 import no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository;
 
-import java.io.IOException;
+public class LoginHandler {
 
-public record LoginHandler(UserRepository repository) {
+    /**
+     * Repository containing user data for all users.
+     */
+    private final UserRepository repository;
+
+    /**
+     * Iterations parameter for Argon2.
+     */
+    private static final int ARGON2_ITERATIONS = 1;
+
+    /**
+     * Memory size parameter for Argon2.
+     */
+    private static final int ARGON2_MEMORY_KIB = 47104;
+
+    /**
+     * Parallellism parameter for Argon2.
+     */
+    private static final int ARGON2_PARALLELLISM = 1;
+
+    /**
+     * Reusable instance of Argon2.
+     */
+    private Argon2 argon2;
+
+    /**
+     * Constructs new LoginHandler with the provided user repository.
+     * @param repository The user repository implementing the
+     * UserRepository interface.
+     * @see no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository
+     */
+    public LoginHandler(final UserRepository repository) {
+        this.repository = repository;
+        this.argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
+    }
 
     /**
      * Checks if login is valid.
@@ -19,7 +58,7 @@ public record LoginHandler(UserRepository repository) {
         if (user == null) {
             throw new IllegalArgumentException("Invalid username");
         }
-        if (!user.getPassword().equals(password)) {
+        if (!verifyPassword(user.getPassword(), password)) {
             throw new IllegalArgumentException("Invalid username or password");
         }
         return user;
@@ -47,7 +86,8 @@ public record LoginHandler(UserRepository repository) {
             throw new IllegalArgumentException("Passwords are not equal");
         }
 
-        UserData user = new UserData(username, password);
+        String passwordHashed = hashPassword(password);
+        UserData user = new UserData(username, passwordHashed);
         this.repository.createUser(user);
     }
 
@@ -72,5 +112,17 @@ public record LoginHandler(UserRepository repository) {
             return false;
         }
         return true;
+    }
+
+    private String hashPassword(final String password) {
+        return argon2.hash(
+            ARGON2_ITERATIONS,
+            ARGON2_MEMORY_KIB,
+            ARGON2_PARALLELLISM,
+            password.toCharArray());
+    }
+
+    private boolean verifyPassword(final String hash, final String password) {
+        return argon2.verify(hash, password.toCharArray());
     }
 }
