@@ -4,6 +4,8 @@
 
 This repository contains our project work for IT1901 in fall 2025. The goal is to develop an application called **Kortkompis**, using a client-server architecture with shared domain logic. 
 
+For more information about the application, visit [project README.md](kortkompis\README.md)
+
 ## Repository structure 
 - `kortkompis/` – the coding project, set up as a Maven multi-module project.
   - `kortkompis-client/` – the client application (JavaFX GUI).
