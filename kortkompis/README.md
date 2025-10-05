@@ -1,21 +1,29 @@
 # App description
 
-The app "Kortkompis" will be an online card game hub with competitive features
-that will allow users to play against each other. The app will at least have one
-card game and the first one we plan to implement is the game *Shithead* or
-*Idiot* in norwegian.
+The app "Kortkompis" will be an online card game platform, where users will have the possibility of playing cards with friends and enjoing competitive features. The first card game we currently are in progress of implementing is *Shithead* or *Idiot* in norwegian.
+
+## Shithead
+
+In *Shithead* players take turns placing cards according to specific rules. The goal is to get rid of all their cards. Kortkompis must therefore have logic that enforces these rules and handles edge cases and turns. 
+
+To try to recreate the physical card play ecxperience, the game interface of *Shithead* wil present a table with different card piles. Each player will see their own hand, with up to four players supported per match. This is illustrated in the screenshot below:
+
+<p align="center">
+  <img src="../docs/assets/screenshot.png?raw=true" alt="Screenshot" width="500">
+</p>
+
+*Sketch of a potential in-game screen during a match of shithead. Here it is oystberns turn. If he cant place an allowed card on the main pile he needs to draw the whole pile*
+
+
+## Player progression and ranking system
+
+Kortkompis will include systems for player progression, profiles and rankings to support both casual social play and more competitive gameplay. These systems make it easy to play with friends, follow your own progress, and compare performance against others over time.
+
 
 ________________________________________________________________________________________________________________________________________________________________________
+To keep track of the functionality we need to add, we have created [user stories](https://git.ntnu.no/IT1901-2025-groups/gr2510/pull/docs/user-stories.md) which describe specific use cases of the app we want to support.
+_____________________________________________________________________________________________________________________________________________________________________
 
-<img src="../docs/assets/screenshot.png" alt="Screenshot" width="500">
-
-*This is a sketch of a possible screenshot during a game of shithead. Each user
-will have this type of interface with their respective hand. One important note
-is that this interface can not have more then 4 players*
-________________________________________________________________________________________________________________________________________________________________________
-
-The user stories further illustrate how the app will be
-used: [view the user stories](../docs/user-stories.md)
 
 ## Architecture
 
