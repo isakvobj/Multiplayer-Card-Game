@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.TempDir;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -68,5 +69,41 @@ public class FileUserRepositoryTest {
         assertNotNull(userData);
         assertEquals("test", userData.getUsername());
         assertEquals("0123", userData.getPassword());
+    }
+
+    @Test
+    void givenExistingUser_whenCreateUserWithSameUsername_shouldThrowExeption(
+            @TempDir final Path tempDir) {
+        // Given
+        Path dataFilePath = tempDir.resolve("user_data.json");
+        var repository = assertDoesNotThrow(
+            () -> new FileUserRepository(dataFilePath.toFile())
+        );
+        assertDoesNotThrow(() -> {
+            repository.createUser(new UserData("test", "0123"));
+        });
+
+        // When / Then
+        IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> repository.createUser(new UserData("test", "different"))
+        );
+        assertEquals("Username already used", exception.getMessage());
+    }
+
+    @Test
+    void givenNonExistentUser_whenGetUser_shouldReturnNull(
+            @TempDir final Path tempDir) {
+        // Given
+        Path dataFilePath = tempDir.resolve("user_data.json");
+        var repository = assertDoesNotThrow(
+            () -> new FileUserRepository(dataFilePath.toFile())
+        );
+        assertDoesNotThrow(() -> {
+            repository.createUser(new UserData("existingUser", "0123"));
+        });
+
+        // When / Then
+        assertNull(repository.getUser("nonExistingUser"));
     }
 }
