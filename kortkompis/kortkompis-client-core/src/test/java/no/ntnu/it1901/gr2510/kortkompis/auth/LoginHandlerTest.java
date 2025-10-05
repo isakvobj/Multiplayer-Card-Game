@@ -27,7 +27,7 @@ public final class LoginHandlerTest {
     /**
      * Username used to test the login handler.
      */
-    private static final String TEST_USERNAME = "user1";
+    private static final String TEST_USERNAME = "user_1";
 
     /**
      * Password used to test the login handler.
@@ -196,5 +196,25 @@ public final class LoginHandlerTest {
 
         // Then
         assertEquals("Passwords are not equal", exception.getMessage());
+    }
+
+    @Test
+    void givenExistingUserWithWrongPassword_whenLogin_throwsError(
+            @Mock final UserRepository userRepository) {
+        //Given
+        LoginHandler loginHandler = assertDoesNotThrow(
+            () -> new LoginHandler(userRepository)
+        );
+        lenient()
+                .when(userRepository.getUser(TEST_USERNAME))
+                .thenReturn(new UserData(TEST_USERNAME, "correctPassword"));
+
+        // When
+        var exception = assertThrows(IllegalArgumentException.class, () -> {
+            loginHandler.login(TEST_USERNAME, "wrongPassword");
+        });
+
+        // Then
+        assertEquals("Invalid username or password", exception.getMessage());
     }
 }
