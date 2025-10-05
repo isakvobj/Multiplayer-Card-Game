@@ -52,6 +52,31 @@ public class ClientAppLoginController {
     private Hyperlink registerLink;
 
     /**
+     * The login handler the controller uses.
+     */
+    private LoginHandler handler;
+
+
+    /**
+     * An empty constructor that initializes the login handler of the
+     * controller to the login controller of the current context.
+     */
+    public ClientAppLoginController() {
+        handler = ClientAppContext.getInstance().getLoginHandler();
+    }
+
+    /**
+     * An constructor that initializes the login handler of the
+     * controller to the given login handler.
+     * @param loginHandler the <code>LoginHandler</code> the
+     * controller should use for its methods
+     * @see LoginHandler
+     */
+    public ClientAppLoginController(final LoginHandler loginHandler) {
+        handler = loginHandler;
+    }
+
+    /**
      * Handles when a user activates the button for login.
      * Switches scene to the main scene if the login is valid.
      * If the login is invalid shows text describing the reason for it
@@ -66,7 +91,6 @@ public class ClientAppLoginController {
      */
     @FXML
     private void handleLogin(final ActionEvent event) throws IOException {
-        LoginHandler handler = ClientAppContext.getInstance().getLoginHandler();
         try {
             UserData user = handler.login(
                 usernameField.getText(), passwordField.getText());

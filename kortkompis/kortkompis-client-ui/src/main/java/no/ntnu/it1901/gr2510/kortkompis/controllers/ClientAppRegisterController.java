@@ -50,6 +50,30 @@ public class ClientAppRegisterController {
     @FXML private Button backButton;
 
     /**
+     * The login handler the controller uses.
+     */
+    private LoginHandler handler;
+
+    /**
+     * An empty constructor that initializes the login handler of the
+     * controller to the login controller of the current context.
+     */
+    public ClientAppRegisterController() {
+        handler = ClientAppContext.getInstance().getLoginHandler();
+    }
+
+    /**
+     * An constructor that initializes the login handler of the
+     * controller to the given login handler.
+     * @param loginHandler the <code>LoginHandler</code> the
+     * controller should use for its methods
+     * @see LoginHandler
+     */
+    public ClientAppRegisterController(final LoginHandler loginHandler) {
+        handler = loginHandler;
+    }
+
+    /**
      * Switches scene to the login scene.
      * @throws IOException if an error occurs when loading the fxml file
      * of the user login scene
@@ -84,7 +108,6 @@ public class ClientAppRegisterController {
     @FXML
     private void handleRegisterUser(
             final ActionEvent event) throws IOException {
-        LoginHandler handler = ClientAppContext.getInstance().getLoginHandler();
         try {
             String username = usernameField.getText();
             String password = passwordField.getText();
