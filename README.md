@@ -16,7 +16,7 @@ For more information about the application, visit [project README.md](kortkompis
   - `user-stories.md` – user stories.
 - `kortkompis/` – the coding project, set up as a Maven multi-module project.
   - `kortkompis-client-core/` – the application layer (domain logic, models, utilities).
-  - `kortkompis-client-persistance/` – the data layer responsible for data.
+  - `kortkompis-client-persistence/` – the data layer responsible for data.
   - `kortkompis-client-ui/` – the presentation layer (JavaFX GUI).
   - `checkstyle-suppressions.xml` – rules for code-style suppression.
   - `pom.xml` – Maven parent configuration for all kortompis modules.

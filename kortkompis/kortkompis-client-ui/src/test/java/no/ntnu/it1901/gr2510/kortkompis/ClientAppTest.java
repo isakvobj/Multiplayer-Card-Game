@@ -38,6 +38,9 @@ public final class ClientAppTest extends ApplicationTest {
         System.setProperty("glass.platform", "Monocle");
     }
 
+    /**
+     * Initializes the JavaFX stage for testing.
+     */
     @Override
     public void start(final Stage stage) throws IOException {
         testStage = stage;
@@ -45,26 +48,42 @@ public final class ClientAppTest extends ApplicationTest {
         WaitForAsyncUtils.waitForFxEvents();
     }
 
+    /**
+     * Tests that the stage is not null after initialization.
+     */
     @Test
     void testStage() {
         assertNotNull(testStage);
     }
 
+    /**
+     * Tests that the stage has a scene after initialization.
+     */
     @Test
     void testScene() {
         assertNotNull(testStage.getScene());
     }
 
+    /**
+     * Tests that the root of the scene is not null.
+     */
     @Test
     void testSceneRoot() {
         assertNotNull(testStage.getScene().getRoot());
     }
 
+    /**
+     * Tests that the stage title is set to "Login".
+     */
     @Test
     void testTitle() {
         assertEquals("Login", testStage.getTitle());
     }
 
+    /**
+     * Tests that the UI components are correctly initialized, visible,
+     * and have the expected default state.
+     */
     @Test
     void testUIInitialized() {
         assertTrue(testStage.getScene().getRoot() instanceof VBox);

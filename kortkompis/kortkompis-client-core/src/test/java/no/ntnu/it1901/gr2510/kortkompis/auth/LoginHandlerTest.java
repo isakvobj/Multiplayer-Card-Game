@@ -65,6 +65,9 @@ public final class LoginHandlerTest {
     @Captor
     private ArgumentCaptor<UserData> userDataArgCaptor;
 
+    /**
+     * Sets up Argon2 hashing and finds the hash of the testing password.
+     */
     @BeforeAll
     static void setUp() {
         argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
@@ -75,6 +78,11 @@ public final class LoginHandlerTest {
             TEST_PASSWORD.toCharArray());
     }
 
+    /**
+     * Tests that attempting to login with a non-existent user
+     * throws {@link IllegalArgumentException}.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenNonExistentUser_whenLogin_throwsError(
             @Mock final UserRepository userRepository) {
@@ -93,6 +101,10 @@ public final class LoginHandlerTest {
         verify(userRepository).getUser(TEST_USERNAME);
     }
 
+    /**
+     * Tests that login with valid existing user succeeds.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenExistingUser_whenLogin_succeeds(
             @Mock final UserRepository userRepository) {
@@ -116,6 +128,10 @@ public final class LoginHandlerTest {
         verify(userRepository).getUser(TEST_USERNAME);
     }
 
+    /**
+     * Tests that registration with valid credentials succeeds.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenValidCredentials_whenRegister_succeeds(
             @Mock final UserRepository userRepository) {
@@ -143,6 +159,13 @@ public final class LoginHandlerTest {
         assertEquals(TEST_USERNAME, userDataArgCaptor.getValue().getUsername());
     }
 
+
+    /**
+     * Tests that registration with invalid usernames
+     * throws {@link IllegalArgumentException}.
+     * @param username username provided by JUnit as a parameter
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @ParameterizedTest
     @ValueSource(strings = { "", "test test", "test!" })
     void givenInvalidUsername_whenRegister_throwsError(
@@ -164,6 +187,11 @@ public final class LoginHandlerTest {
         );
     }
 
+    /**
+     * Tests that registration with an empty/invalid password
+     * throws {@link IllegalArgumentException}.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenInvalidPassword_whenRegister_throwsError(
             @Mock final UserRepository userRepository) {
@@ -181,6 +209,11 @@ public final class LoginHandlerTest {
         assertEquals("Invalid password", exception.getMessage());
     }
 
+    /**
+     * Tests that registration with confirmation password not matching password
+     * throws {@link IllegalArgumentException}.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenInvalidConfirmPassword_whenRegister_throwsError(
             @Mock final UserRepository userRepository) {
@@ -198,6 +231,11 @@ public final class LoginHandlerTest {
         assertEquals("Passwords are not equal", exception.getMessage());
     }
 
+    /**
+     * Tests that login with existing username but wrong password
+     * throws {@link IllegalArgumentException}.
+     * @param userRepository mock of UserRepository provided by mockito
+     */
     @Test
     void givenExistingUserWithWrongPassword_whenLogin_throwsError(
             @Mock final UserRepository userRepository) {

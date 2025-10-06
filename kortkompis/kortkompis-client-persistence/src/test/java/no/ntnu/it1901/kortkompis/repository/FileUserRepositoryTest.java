@@ -15,6 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class FileUserRepositoryTest {
 
+    /**
+     * Tests that getting a user from an empty repository
+     * returns {@code null}.
+     * @param tempDir temporary directory for storing test file
+     */
     @Test
     void givenEmptyRepository_whenGetUser_shouldReturnNull(
             @TempDir final Path tempDir) {
@@ -28,6 +33,10 @@ public class FileUserRepositoryTest {
         assertNull(repository.getUser("user1"));
     }
 
+    /**
+     * Tests that getting an existing user returns the correct {@link UserData}.
+     * @param tempDir temporary directory for storing test file
+     */
     @Test
     void givenExistingUser_whenGetUser_shouldReturnUserData(
             @TempDir final Path tempDir) {
@@ -47,6 +56,10 @@ public class FileUserRepositoryTest {
         assertEquals("0123", userData.getPassword());
     }
 
+    /**
+     * Tests that user data persists across repository instances.
+     * @param tempDir temporary directory for storing test file
+     */
     @Test
     void givenExistingRepository_whenLoad_shouldPersistUsers(
             @TempDir final Path tempDir) {
@@ -71,6 +84,11 @@ public class FileUserRepositoryTest {
         assertEquals("0123", userData.getPassword());
     }
 
+    /**
+     * Tests that attempting to create a user with a username
+     * that already exists throws {@link IllegalArgumentException}.
+     * @param tempDir temporary directory for storing test file
+     */
     @Test
     void givenExistingUser_whenCreateUserWithSameUsername_shouldThrowExeption(
             @TempDir final Path tempDir) {
@@ -91,6 +109,10 @@ public class FileUserRepositoryTest {
         assertEquals("Username already used", exception.getMessage());
     }
 
+    /**
+     * Tests that getting a non-existent user returns {@code null}.
+     * @param tempDir temporary directory for storing test file
+     */
     @Test
     void givenNonExistentUser_whenGetUser_shouldReturnNull(
             @TempDir final Path tempDir) {
