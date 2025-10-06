@@ -32,6 +32,9 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
         System.setProperty("java.awt.headless", "true");
     }
 
+    /**
+     * Initializes the JavaFX stage for testing.
+     */
     @Override
     public void start(final Stage stage) throws IOException {
         LoginHandler mockHandler = mock(LoginHandler.class);
@@ -55,7 +58,10 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
         WaitForAsyncUtils.waitForFxEvents();
     }
 
-
+    /**
+     * Tests that attempting to login with a non-existent username
+     * shows the correct error message.
+     */
     @Test
     void testLoginButtonOnNonExistantUser() {
         clickOn("#usernameField").write("per");
@@ -64,6 +70,10 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
         verifyThat("#errorText", hasText("Invalid username"));
     }
 
+    /**
+     * Tests that attempting to login with an incorrect password
+     * shows the correct error message.
+     */
     @Test
     void testLoginButtonOnIncorrectPassword() {
         clickOn("#usernameField").write("Isak");
@@ -72,6 +82,9 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
         verifyThat("#errorText", hasText("Invalid username or password"));
     }
 
+    /**
+     * Tests that a valid login switches to the main application window.
+     */
     @Test
     void testLoginButtonOnValidLogin() {
         clickOn("#usernameField").write("Isak");
@@ -80,6 +93,9 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
         verifyThat(window("Kortkompis"), WindowMatchers.isShowing());
     }
 
+    /**
+     * Tests that clicking the register link opens the user registration window.
+     */
     @Test
     void testRegisterLink() {
         clickOn("#registerLink");

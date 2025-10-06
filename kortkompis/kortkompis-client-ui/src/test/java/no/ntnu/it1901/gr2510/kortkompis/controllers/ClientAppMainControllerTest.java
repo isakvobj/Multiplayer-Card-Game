@@ -42,6 +42,9 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
         System.setProperty("glass.platform", "Monocle");
     }
 
+    /**
+     * Initializes the JavaFX stage for testing.
+     */
     @Override
     public void start(final Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(
@@ -56,6 +59,10 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
         stage.centerOnScreen();
     }
 
+    /**
+     * Tests that setting a logged-in user updates the welcome message
+     * and the "logged in as" label correctly.
+     */
     @Test
     void testSignInMessage() {
         Platform.runLater(
@@ -65,12 +72,19 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
         verifyThat("#welcomeMessage", hasText("Welcome Isak!"));
     }
 
+    /**
+     * Tests that clicking the logout link switches the scene back to
+     * the login window.
+     */
     @Test
     void testLogOut() {
         clickOn("#logOut");
         verifyThat(window("Login"), WindowMatchers.isShowing());
     }
 
+    /**
+     * Tests that all UI components are initialized correctly.
+     */
     @Test
     void testUIInitialized() {
         verifyThat("#loggedInAs", NodeMatchers.isNotNull());

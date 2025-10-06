@@ -31,6 +31,9 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
         System.setProperty("java.awt.headless", "true");
     }
 
+    /**
+     * Initializes the JavaFX stage for testing.
+     */
     @Override
     public void start(final Stage stage) throws IOException {
         LoginHandler handler = new LoginHandler(mock(UserRepository.class));
@@ -45,6 +48,9 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
         WaitForAsyncUtils.waitForFxEvents();
     }
 
+    /**
+     * Tests that entering an invalid username shows the correct error message.
+     */
     @Test
     void testRegisterButtonOnInvalidUsername() {
         clickOn("#usernameField").write("_!");
@@ -55,6 +61,9 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
                 + "symbols in username: [0-9, a-z, A-Z, _]"));
     }
 
+    /**
+     * Tests that entering an invalid password shows the correct error message.
+     */
     @Test
     void testRegisterButtonOnInvalidPassword() {
         clickOn("#usernameField").write("Isak");
@@ -64,6 +73,9 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
         verifyThat("#errorText", hasText("Invalid password"));
     }
 
+    /**
+     * Tests that entering unequal passwords shows the correct error message.
+     */
     @Test
     void testRegisterButtonOnUnequalPasswords() {
         clickOn("#usernameField").write("Isak");
@@ -73,6 +85,10 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
         verifyThat("#errorText", hasText("Passwords are not equal"));
     }
 
+    /**
+     * Tests that entering valid login data successfully redirects
+     * the user to the login scene.
+     */
     @Test
     void testRegisterButtonOnValidLogin() {
         clickOn("#usernameField").write("Isak");

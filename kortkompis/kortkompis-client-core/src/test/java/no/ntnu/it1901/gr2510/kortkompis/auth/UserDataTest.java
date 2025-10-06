@@ -28,6 +28,11 @@ public class UserDataTest {
      */
     private static final String TEST_PASSWORD2 = "56789";
 
+
+    /**
+     * Tests that the {@link UserData} constructor correctly assigns
+     * username and password fields when valid values are provided.
+     */
     @Test
     void givenValidUserData_whenConstructor_succeeds() {
         // Given
@@ -38,6 +43,10 @@ public class UserDataTest {
         assertEquals(TEST_PASSWORD1, user1.getPassword());
     }
 
+    /**
+     * Tests that the empty {@link UserData} constructor
+     * results in {@code null} username and password fields.
+     */
     @Test
     void givenEmptyConstructor_whenConstructor_returnsNullFields() {
         // Given
@@ -48,6 +57,10 @@ public class UserDataTest {
         assertEquals(null, user1.getPassword());
     }
 
+    /**
+     * Tests that two {@link UserData} instances with identical
+     * username and password are considered equal.
+     */
     @Test
     void givenSameUserData_whenEquals_returnsTrue() {
         // Given
@@ -59,6 +72,10 @@ public class UserDataTest {
         assertTrue(user2.equals(user1));
     }
 
+    /**
+     * Tests that {@link UserData#equals(Object)} returns false
+     * when comparing instances with different usernames.
+     */
     @Test
     void givenDifferentUsername_whenEquals_returnsFalse() {
         // Given
@@ -70,6 +87,10 @@ public class UserDataTest {
         assertFalse(user2.equals(user1));
     }
 
+    /**
+     * Tests that {@link UserData#equals(Object)} returns false
+     * when comparing instances with different passwords.
+     */
     @Test
     void givenDifferentPassword_whenEquals_returnsFalse() {
         // Given
@@ -81,6 +102,10 @@ public class UserDataTest {
         assertFalse(user2.equals(user1));
     }
 
+    /**
+     * Tests that {@link UserData#equals(Object)} returns false
+     * when comparing with an object of a different class.
+     */
     @Test
     void givenDifferentClass_whenEquals_returnsFalse() {
         // Given
@@ -91,6 +116,10 @@ public class UserDataTest {
         assertFalse(user1.equals(notUserdata));
     }
 
+    /**
+     * Tests that {@link UserData#equals(Object)} returns false
+     * when comparing to {@code null}.
+     */
     @Test
     void givenNull_whenEquals_returnsFalse() {
         // Given
@@ -100,6 +129,10 @@ public class UserDataTest {
         assertFalse(user1.equals(null));
     }
 
+    /**
+     * Tests that two equal {@link UserData} instances
+     * have identical hash codes.
+     */
     @Test
     void givenSameUserData_whenHash_returnsEqualValues() {
         // Given
@@ -110,6 +143,10 @@ public class UserDataTest {
         assertEquals(user1.hashCode(), user2.hashCode());
     }
 
+    /**
+     * Tests that two different {@link UserData} instances
+     * have different hash codes.
+     */
     @Test
     void givenDifferentUserData_whenEquals_notEquals() {
         // Given
