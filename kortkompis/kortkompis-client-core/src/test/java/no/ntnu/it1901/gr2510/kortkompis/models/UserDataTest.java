@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.auth;
+package no.ntnu.it1901.gr2510.kortkompis.models;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 public class UserDataTest {
     /**
