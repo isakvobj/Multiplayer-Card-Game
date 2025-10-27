@@ -1,5 +1,7 @@
 package no.ntnu.it1901.gr2510.kortkompis.models;
 
+import java.util.Objects;
+
 public final class PlayingCard {
 
     /**
@@ -87,5 +89,20 @@ public final class PlayingCard {
         }
         return Integer.signum(Integer.compare(
             this.getRank().getValue(), otherCard.getRank().getValue()));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(rank, suit);
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        if (other == null || getClass() != other.getClass()) {
+            return false;
+        }
+
+        PlayingCard otherCard = (PlayingCard) other;
+        return rank == otherCard.rank && suit == otherCard.suit;
     }
 }
