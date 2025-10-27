@@ -29,6 +29,7 @@ For more information about the application, visit [project README.md](kortkompis
 ## Requirements
 - **Java**: version 21 or higher (tested with 23.0.1)
 - **Maven**: version 3.9 or higher (tested with 3.9.11) 
+- **Docker**: Docker Engine API-compatible container runtime (tested with Docker Engine on Linux and OrbStack on macOS)
 - Additional dependencies are specified in each module’s `pom.xml`
 
 ## Build and Run
@@ -40,10 +41,11 @@ mvn install
 # Run the client application:
 mvn javafx:run -f kortkompis-client-ui/pom.xml
 
+# Run the REST API
+mvn quarkus:dev -pl kortkompis-server
+
 # Run tests:
 mvn verify
 ```
 
-
-
-
+The Swagger UI for the REST API will be available at http://localhost:8080/q/swagger-ui/

@@ -12,4 +12,9 @@
     <!-- Disable MethodNameCheck rule for test files to allow method names with underscores -->
     <suppress checks="MethodNameCheck" files=".*Test.java"/>
 
+    <!-- Disable VisibilityModifier rule for test files to allow Quarkus CDI to work efficiently -->
+    <suppress checks="VisibilityModifier" files=".*Test.java"/>
+
+    <!-- Disable JavadocPackage rule for test packages -->
+    <suppress checks="JavadocPackage" files=".*Test.java"/>
 </suppressions>
