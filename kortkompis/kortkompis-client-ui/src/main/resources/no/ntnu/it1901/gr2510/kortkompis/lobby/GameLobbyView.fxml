@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+        fx:controller="no.ntnu.it1901.gr2510.kortkompis.lobby.GameLobbyViewController"
+        prefHeight="350.0">
+    <top>
+        <HBox alignment="CENTER_LEFT" prefHeight="50.0">
+            <padding>
+                <Insets top="8.0" left="8.0" bottom="0.0" right="8.0"/>
+            </padding>
+
+            <Hyperlink fx:id="leaveLink"
+                text="Leave game"
+                onAction="#handleLeave"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox alignment="CENTER" spacing="10.0" prefWidth="400.0" prefHeight="300.0">
+            <Label text="Game members" style="-fx-font-size: 16px;"/>
+            <ListView fx:id="memberList" prefHeight="200"/>
+            <GridPane>
+                <Button fx:id="startGameButton"
+                    text="Start game with current users"
+                    onAction="#startGame"
+                    disable="true"/>
+            </GridPane>
+        </VBox>
+    </center>
+</BorderPane>
