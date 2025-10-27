@@ -25,7 +25,7 @@ public final record UserGameState(
     List<PlayingCard> cardHand) {
 
     /**
-     * Construct a new user game state
+     * Construct a new user game state.
      * @param currentTurn a players turn represented by an int
      * @param drawPileSize size of the draw pile
      * @param playPileSize the size of the playing pile
