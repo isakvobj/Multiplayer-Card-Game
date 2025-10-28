@@ -12,7 +12,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.PasswordField?>
 
-<BorderPane xmlns="http://javafx.com/javafx/23" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="no.ntnu.it1901.gr2510.kortkompis.controllers.ClientAppMainController"
             prefWidth="1000.0" prefHeight="800.0">
     <top>

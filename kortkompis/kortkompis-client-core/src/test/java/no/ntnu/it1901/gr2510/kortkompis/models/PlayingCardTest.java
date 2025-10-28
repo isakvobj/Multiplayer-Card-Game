@@ -26,7 +26,7 @@ public class PlayingCardTest {
      * Initializes the lists of cards.
      */
     @BeforeAll
-    private static void initializeCards() {
+    public static void initializeCards() {
         for (Rank rank : Rank.values()) {
             PlayingCard c = new PlayingCard(rank, Suit.HEARTS);
             testCards.add(c);
