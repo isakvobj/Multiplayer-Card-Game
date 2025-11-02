@@ -7,6 +7,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.helpers.test.UniAssertSubscriber;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.repository.UserRepository;
 import org.junit.jupiter.api.BeforeAll;
@@ -92,7 +93,7 @@ public class AuthServiceTest {
 
     /**
      * Tests that attempting to login with a non-existent user
-     * throws {@link IllegalArgumentException}.
+     * throws {@link BadRequestException}.
      */
     @Test
     void givenNonExistentUser_whenLogin_throwsError() {
@@ -100,7 +101,7 @@ public class AuthServiceTest {
         authService.login(TEST_USERNAME, TEST_PASSWORD)
             .subscribe()
             .withSubscriber(UniAssertSubscriber.create())
-            .assertFailedWith(IllegalArgumentException.class, "Invalid "
+            .assertFailedWith(BadRequestException.class, "Invalid "
                 + "username");
 
         // Then
@@ -162,7 +163,7 @@ public class AuthServiceTest {
 
     /**
      * Tests that registration with invalid usernames
-     * throws {@link IllegalArgumentException}.
+     * throws {@link BadRequestException}.
      *
      * @param username username provided by JUnit as a parameter
      */
@@ -171,39 +172,39 @@ public class AuthServiceTest {
     void givenInvalidUsername_whenRegister_throwsError(final String username) {
         authService.newUser(username, TEST_PASSWORD, TEST_PASSWORD)
             .subscribe().withSubscriber(UniAssertSubscriber.create())
-            .assertFailedWith(IllegalArgumentException.class, "Invalid "
+            .assertFailedWith(BadRequestException.class, "Invalid "
                 + "username. Valid symbols in username: [0-9, a-z, A-Z, _]");
     }
 
     /**
      * Tests that registration with an empty/invalid password
-     * throws {@link IllegalArgumentException}.
+     * throws {@link BadRequestException}.
      */
     @Test
     void givenInvalidPassword_whenRegister_throwsError() {
         authService.newUser(TEST_USERNAME, "", "")
             .subscribe()
             .withSubscriber(UniAssertSubscriber.create())
-            .assertFailedWith(IllegalArgumentException.class, "Invalid "
+            .assertFailedWith(BadRequestException.class, "Invalid "
                 + "password");
     }
 
     /**
      * Tests that registration with confirmation password not matching password
-     * throws {@link IllegalArgumentException}.
+     * throws {@link BadRequestException}.
      */
     @Test
     void givenInvalidConfirmPassword_whenRegister_throwsError() {
         authService.newUser(TEST_USERNAME, TEST_PASSWORD, "abc")
             .subscribe()
             .withSubscriber(UniAssertSubscriber.create())
-            .assertFailedWith(IllegalArgumentException.class, "Passwords are "
+            .assertFailedWith(BadRequestException.class, "Passwords are "
                 + "not equal");
     }
 
     /**
      * Tests that login with existing username but wrong password
-     * throws {@link IllegalArgumentException}.
+     * throws {@link BadRequestException}.
      */
     @Test
     void givenExistingUserWithWrongPassword_whenLogin_throwsError() {
@@ -219,7 +220,7 @@ public class AuthServiceTest {
         // When
         authService.login(TEST_USERNAME, "wrongPassword")
             .subscribe().withSubscriber(UniAssertSubscriber.create())
-            .assertFailedWith(IllegalArgumentException.class, "Invalid "
+            .assertFailedWith(BadRequestException.class, "Invalid "
                 + "password");
     }
 }

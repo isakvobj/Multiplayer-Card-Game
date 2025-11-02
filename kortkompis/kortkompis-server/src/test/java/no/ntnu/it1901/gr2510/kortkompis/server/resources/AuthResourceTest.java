@@ -5,10 +5,13 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.Response;
+import no.ntnu.it1901.gr2510.kortkompis.models.AuthRegisterRequest;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.TokenService;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -66,7 +69,7 @@ class AuthResourceTest {
     void login_failure_returnsBadRequest() {
         when(authService.login("bob", "bad"))
             .thenReturn(Uni.createFrom().failure(
-                new IllegalArgumentException("Invalid username")
+                new BadRequestException("Invalid username")
             ));
 
         given()
@@ -99,7 +102,7 @@ class AuthResourceTest {
             .when()
             .post("/auth/register")
             .then()
-            .statusCode(Response.Status.OK.getStatusCode())
+            .statusCode(Response.Status.CREATED.getStatusCode())
             .contentType(ContentType.JSON)
             .body("accessToken", is("token-abc"));
 
@@ -111,7 +114,7 @@ class AuthResourceTest {
     void register_failure_returnsBadRequest() {
         when(authService.newUser("bad_user", "pw", "pw"))
             .thenReturn(Uni.createFrom().failure(
-                new IllegalArgumentException("Invalid username")
+                new BadRequestException("Invalid username")
             ));
 
         given()
@@ -122,6 +125,28 @@ class AuthResourceTest {
             .post("/auth/register")
             .then()
             .statusCode(Response.Status.BAD_REQUEST.getStatusCode())
+            .body(anything());
+
+        verify(authService).newUser("bad_user", "pw", "pw");
+        verifyNoInteractions(tokenService);
+    }
+
+    @Test
+    void register_constraintViolation_returnsBadRequest() {
+        when(authService.newUser("bad_user", "pw", "pw"))
+            .thenReturn(Uni.createFrom().failure(
+                new ConstraintViolationException("dummy", null, "dummy")
+            ));
+
+        given()
+            .contentType(ContentType.JSON)
+            .body(
+                new AuthRegisterRequest("bad_user", "pw", "pw")
+            )
+            .when()
+            .post("/auth/register")
+            .then()
+            .statusCode(Response.Status.CONFLICT.getStatusCode())
             .body(anything());
 
         verify(authService).newUser("bad_user", "pw", "pw");

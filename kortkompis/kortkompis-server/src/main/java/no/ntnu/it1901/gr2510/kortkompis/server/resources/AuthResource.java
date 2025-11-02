@@ -5,11 +5,18 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.core.MediaType;
+import no.ntnu.it1901.gr2510.kortkompis.models.ProblemResponse;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.TokenService;
 import no.ntnu.it1901.gr2510.kortkompis.models.AuthLoginRequest;
 import no.ntnu.it1901.gr2510.kortkompis.models.AuthRegisterRequest;
 import no.ntnu.it1901.gr2510.kortkompis.models.AuthResponse;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.jboss.resteasy.reactive.ResponseStatus;
+import org.jboss.resteasy.reactive.RestResponse;
 
 /**
  * Resource controller for authentication-related endpoints.
@@ -37,6 +44,12 @@ public final class AuthResource {
      */
     @POST
     @Path("/login")
+    @APIResponse(responseCode = "200", description = "Login successful",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = AuthResponse.class)))
+    @APIResponse(responseCode = "400", description = "Login failed",
+        content = @Content(mediaType = ProblemResponse.MEDIA_TYPE,
+            schema = @Schema(implementation = ProblemResponse.class)))
     public Uni<AuthResponse> login(final AuthLoginRequest request) {
         return this.authService.login(
                 request.getUsername(),
@@ -60,13 +73,22 @@ public final class AuthResource {
      */
     @POST
     @Path("/register")
+    @ResponseStatus(RestResponse.StatusCode.CREATED)
+    @APIResponse(responseCode = "201", description = "Registration successful",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = AuthResponse.class)))
+    @APIResponse(responseCode = "400", description = "Registration failed",
+        content = @Content(mediaType = ProblemResponse.MEDIA_TYPE,
+            schema = @Schema(implementation = ProblemResponse.class)))
+    @APIResponse(responseCode = "409", description = "Registration failed",
+        content = @Content(mediaType = ProblemResponse.MEDIA_TYPE,
+            schema = @Schema(implementation = ProblemResponse.class)))
     public Uni<AuthResponse> register(final AuthRegisterRequest request) {
         return this.authService.newUser(
                 request.getUsername(),
                 request.getPassword(),
                 request.getConfirmPassword()
             )
-            .onFailure().transform(e -> new BadRequestException(e.getMessage()))
             .map(user -> {
                 var accessToken = tokenService.issueAccessToken(user);
                 return new AuthResponse(accessToken);

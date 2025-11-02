@@ -5,6 +5,7 @@ import de.mkammerer.argon2.Argon2Factory;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.repository.UserRepository;
 
@@ -57,11 +58,11 @@ public final class AuthService {
     public Uni<UserEntity> login(final String username, final String password) {
         return this.repository.findByUsername(username)
             .onItem().ifNull()
-            .failWith(() -> new IllegalArgumentException("Invalid username"))
+            .failWith(() -> new BadRequestException("Invalid username"))
             .onItem().transformToUni(user ->
                 verifyPassword(user.getPasswordHash(), password)
                     ? Uni.createFrom().item(user)
-                    : Uni.createFrom().failure(new IllegalArgumentException(
+                    : Uni.createFrom().failure(new BadRequestException(
                     "Invalid password"))
             );
     }
@@ -81,16 +82,16 @@ public final class AuthService {
                                    final String confirmPassword) {
         if (!this.validateUsername(username)) {
             return Uni.createFrom()
-                .failure(new IllegalArgumentException("Invalid username. Valid "
+                .failure(new BadRequestException("Invalid username. Valid "
                     + "symbols in username: [0-9, a-z, A-Z, _]"));
         }
         if (!this.validatePassword(password)) {
             return Uni.createFrom()
-                .failure(new IllegalArgumentException("Invalid password"));
+                .failure(new BadRequestException("Invalid password"));
         }
         if (!password.equals(confirmPassword)) {
             return Uni.createFrom()
-                .failure(new IllegalArgumentException("Passwords are not "
+                .failure(new BadRequestException("Passwords are not "
                     + "equal"));
         }
 
