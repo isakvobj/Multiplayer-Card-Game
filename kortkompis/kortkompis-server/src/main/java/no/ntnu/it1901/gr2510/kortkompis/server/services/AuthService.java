@@ -2,9 +2,12 @@ package no.ntnu.it1901.gr2510.kortkompis.server.services;
 
 import de.mkammerer.argon2.Argon2;
 import de.mkammerer.argon2.Argon2Factory;
+import io.quarkus.security.UnauthorizedException;
+import io.smallrye.jwt.auth.principal.JWTCallerPrincipal;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.BadRequestException;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.repository.UserRepository;
@@ -102,6 +105,23 @@ public final class AuthService {
         user.setPasswordHash(passwordHash);
 
         return this.repository.persistAndFlush(user);
+    }
+
+    /**
+     * Gets the user from the security context.
+     *
+     * @param securityContext the security context
+     * @return a {@link Uni} of the {@link UserEntity} associated with the
+     * {@code securityContext}
+     */
+    public Uni<UserEntity> getUser(final SecurityContext securityContext) {
+        var jwt = (JWTCallerPrincipal) securityContext.getUserPrincipal();
+        var sub = Long.parseLong(jwt.getSubject());
+
+        return this.repository.findById(sub)
+            .onItem()
+            .ifNull()
+            .failWith(() -> new UnauthorizedException("User not found"));
     }
 
     private boolean validateUsername(final String username) {

@@ -17,4 +17,7 @@
 
     <!-- Disable JavadocPackage rule for test packages -->
     <suppress checks="JavadocPackage" files=".*Test.java"/>
+
+    <!-- Disable MagicNumber rule for test files due to false positives -->
+    <suppress checks="MagicNumber" files=".*Test.java"/>
 </suppressions>
