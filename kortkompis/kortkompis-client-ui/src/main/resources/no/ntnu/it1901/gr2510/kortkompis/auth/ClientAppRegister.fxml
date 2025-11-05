@@ -13,7 +13,7 @@
 <?import javafx.geometry.Insets?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-        fx:controller="no.ntnu.it1901.gr2510.kortkompis.controllers.ClientAppRegisterController"
+        fx:controller="no.ntnu.it1901.gr2510.kortkompis.auth.ClientAppRegisterController"
         prefHeight="350.0">
     
     <top>

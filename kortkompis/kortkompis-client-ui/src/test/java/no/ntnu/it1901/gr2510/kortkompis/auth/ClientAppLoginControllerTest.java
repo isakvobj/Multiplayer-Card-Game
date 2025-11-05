@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.controllers;
+package no.ntnu.it1901.gr2510.kortkompis.auth;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -18,7 +18,6 @@ import org.testfx.util.WaitForAsyncUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.auth.LoginHandler;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})

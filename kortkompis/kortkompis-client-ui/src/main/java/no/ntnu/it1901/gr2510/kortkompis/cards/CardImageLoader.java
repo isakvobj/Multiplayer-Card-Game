@@ -15,27 +15,47 @@ public class CardImageLoader {
     /** Image containing all playing cards in a single deck. */
     private Image fullDeck;
 
-    /** The width of each card. */
-    private static final int CARD_WIDTH = 50;
+    /** The width of each card in the spritesheet. */
+    private static final int CARD_READ_WIDTH = 40;
 
-    /** The height of each card. */
-    private static final int CARD_HEIGHT = 70;
+    /** The height of each card in the spritesheet. */
+    private static final int CARD_READ_HEIGHT = 60;
+
+    /** The horisontal gap between each card in the spritesheet. */
+    private static final int CARD_READ_X_GAP = 24;
+
+    /** The vertical gap between each card in the spritesheet. */
+    private static final int CARD_READ_Y_GAP = 4;
 
     /** Field for index of diamonds row in the spritesheet. */
-    private static final int INDEXOFDIAMONDS = 2;
+    private static final int INDEXOFDIAMONDS = 3;
 
     /** Field for index of hearts row in the spritesheet. */
     private static final int INDEXOFHEARTS = 1;
 
     /** Field for index of spades row in the spritesheet. */
-    private static final int INDEXOFSPADES = 3;
+    private static final int INDEXOFSPADES = 0;
 
     /** Field for index of clubs row in the spritesheet. */
-    private static final int INDEXOFCLUBS = 4;
+    private static final int INDEXOFCLUBS = 2;
 
     /** Field for rank of ace. */
     private static final int RANKOFACE = 14;
 
+    /** Field for number of ranks. */
+    private static final int NUM_RANKS = 13;
+
+    /** Field for number of suits. */
+    private static final int NUM_SUITS = 4;
+
+    /** The scaling factor between read card and generated. */
+    private static final int SCALE = 2;
+
+    /** The width of the generated card. */
+    public static final int CARD_WIDTH = CARD_READ_WIDTH * SCALE;
+
+    /** The height of the generated card. */
+    public static final int CARD_HEIGHT = CARD_READ_HEIGHT * SCALE;
 
 
     /**
@@ -44,7 +64,7 @@ public class CardImageLoader {
      */
     public CardImageLoader() {
         this.fullDeck = new Image(getClass().getResourceAsStream(
-            "New_Deck.png"));
+            "card_deck.png"));
     }
 
     /**
@@ -60,15 +80,19 @@ public class CardImageLoader {
         int row = getRowForSuit(card.getSuit());
         int col = getColumnForRank(card.getRank());
 
-        int x = col * CARD_WIDTH;
-        int y = row * CARD_HEIGHT;
+        int x = col * (CARD_READ_WIDTH + CARD_READ_X_GAP);
+        int y = row * (CARD_READ_HEIGHT + CARD_READ_Y_GAP);
 
         WritableImage cardImage = new WritableImage(
             fullDeck.getPixelReader(),
-            x, y, CARD_WIDTH, CARD_HEIGHT
+            x, y, CARD_READ_WIDTH, CARD_READ_HEIGHT
         );
 
-        return new ImageView(cardImage);
+        ImageView cardView = new ImageView(cardImage);
+        cardView.setScaleX(SCALE);
+        cardView.setScaleY(SCALE);
+
+        return cardView;
     }
 
     /**
@@ -78,15 +102,19 @@ public class CardImageLoader {
      */
     public ImageView getCardBack() {
 
-        int x = 2 * CARD_WIDTH;
-        int y = 0;
+        int x = NUM_RANKS * (CARD_READ_WIDTH + CARD_READ_X_GAP);
+        int y = (NUM_SUITS - 1) * (CARD_READ_HEIGHT + CARD_READ_Y_GAP);
 
         WritableImage cardImage = new WritableImage(
             fullDeck.getPixelReader(),
-            x, y, CARD_WIDTH, CARD_HEIGHT
+            x, y, CARD_READ_WIDTH, CARD_READ_HEIGHT
         );
 
-        return new ImageView(cardImage);
+        ImageView backView = new ImageView(cardImage);
+        backView.setScaleX(SCALE);
+        backView.setScaleY(SCALE);
+
+        return backView;
     }
 
     /**

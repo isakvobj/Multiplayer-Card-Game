@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.controllers;
+package no.ntnu.it1901.gr2510.kortkompis.auth;
 
 import java.io.IOException;
 
@@ -13,7 +13,6 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
-import no.ntnu.it1901.gr2510.kortkompis.auth.LoginHandler;
 
 
 public class ClientAppRegisterController {

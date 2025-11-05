@@ -6,8 +6,6 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.controllers.ClientAppLoginController;
-
 
 public final class ClientApp extends Application {
 
@@ -19,7 +17,7 @@ public final class ClientApp extends Application {
     @Override
     public void start(final Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(
-            ClientAppLoginController.class.getResource("ClientAppLogin.fxml"));
+                getClass().getResource("auth/ClientAppLogin.fxml"));
         Scene scene = new Scene(loader.load());
         stage.setTitle("Login");
         stage.setScene(scene);

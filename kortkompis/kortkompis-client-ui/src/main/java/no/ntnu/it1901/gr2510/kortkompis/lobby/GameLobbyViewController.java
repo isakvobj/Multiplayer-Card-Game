@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
+import no.ntnu.it1901.gr2510.kortkompis.game.ClientGameController;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 public final class GameLobbyViewController {
@@ -56,11 +57,11 @@ public final class GameLobbyViewController {
     private Hyperlink leaveLink;
 
     /**
-     * Initializes the lobby view controller.
+     * Initializes the fields of the game lobby controller.
      * @param user the <code>UserData</code> of the logged in user
      * @param gameID the <code>String</code> containing the gameID of the game
      */
-    public void initialize(final UserData user, final String gameID) {
+    public void setFields(final UserData user, final String gameID) {
         this.user = user;
         if (gameID == null) {
             //  Create new game/Generate new ID
@@ -97,12 +98,19 @@ public final class GameLobbyViewController {
      * of the game scene
      */
     @FXML
-    public void startGame(final ActionEvent e) {
-        String out = "Starting game " + gameID + " with users: ";
-        out += String.join(", ", members.stream().map(m ->
-            m.getUsername()).toList());
-        out += ". Logged in user: " + user.getUsername();
-        System.out.println(out);
+    public void startGame(final ActionEvent e) throws IOException {
+        Stage stage = (Stage) leaveLink.getScene().getWindow();
+        FXMLLoader loader = new FXMLLoader(
+            getClass().getResource("../game/ClientGame.fxml"));
+        Parent root = loader.load();
+        ClientGameController controller = loader.getController();
+        controller.setFields(user, gameID);
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setTitle("Shithead");
+        stage.sizeToScene();
+        stage.show();
+        stage.centerOnScreen();
     }
 
     /**
@@ -116,7 +124,7 @@ public final class GameLobbyViewController {
             getClass().getResource("LobbyView.fxml"));
         Parent root = loader.load();
         LobbyViewController controller = loader.getController();
-        controller.initialize(user);
+        controller.setUser(user);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Active lobbies");

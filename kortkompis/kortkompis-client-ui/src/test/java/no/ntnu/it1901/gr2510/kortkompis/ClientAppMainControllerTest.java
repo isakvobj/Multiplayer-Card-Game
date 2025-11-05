@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.controllers;
+package no.ntnu.it1901.gr2510.kortkompis;
 
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.control.LabeledMatchers.hasText;
@@ -48,7 +48,7 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
     @Override
     public void start(final Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(
-            getClass().getResource("ClientAppMain.fxml"));
+            getClass().getResource("ClientAppMainTest.fxml"));
         Parent root = loader.load();
         controller = loader.getController();
         Scene scene = new Scene(root);

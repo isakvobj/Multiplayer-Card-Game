@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.controllers;
+package no.ntnu.it1901.gr2510.kortkompis;
 
 import java.io.IOException;
 
@@ -67,7 +67,7 @@ public final class ClientAppMainController {
     private void handleLogOut(final ActionEvent e) throws IOException {
         Stage stage = (Stage) logOut.getScene().getWindow();
         FXMLLoader loader = new FXMLLoader(
-            getClass().getResource("ClientAppLogin.fxml"));
+            getClass().getResource("auth/ClientAppLogin.fxml"));
         Parent root = loader.load();
         Scene scene = new Scene(root);
         stage.setScene(scene);
@@ -89,10 +89,10 @@ public final class ClientAppMainController {
     private void goToLobbies(final ActionEvent e) throws IOException {
         Stage stage = (Stage) logOut.getScene().getWindow();
         FXMLLoader loader = new FXMLLoader(
-            getClass().getResource("../lobby/LobbyView.fxml"));
+            getClass().getResource("lobby/LobbyView.fxml"));
         Parent root = loader.load();
         LobbyViewController controller = loader.getController();
-        controller.initialize(user);
+        controller.setUser(user);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Active lobbies");

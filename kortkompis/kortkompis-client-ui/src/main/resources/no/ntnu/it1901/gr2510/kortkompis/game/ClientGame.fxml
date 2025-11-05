@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.text.TextFlow?>
+<?import javafx.scene.text.Text?>
+
+<AnchorPane prefHeight="800.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="no.ntnu.it1901.gr2510.kortkompis.game.ClientGameController">
+
+    <VBox fx:id="rulesPane" spacing="3"
+        AnchorPane.topAnchor="10.0"
+        AnchorPane.rightAnchor="20.0"
+        style="-fx-background-color: rgba(230,230,230,0.8); -fx-padding: 8; -fx-border-color: grey; -fx-border-width: 1; -fx-font-size: 8;">
+        <children>
+            <Label text="Game Rules" style="-fx-font-weight: bold;"/>
+            <VBox spacing="3">
+                <children>
+                    <Label text="1. Red highlighting shows which player has their turn."/>
+                    <Label text="2. On your turn, select cards from your hand, then click the play pile to play them."/>
+                    <Label text="   - Every card you play must have a higher rank than the last card on the play pile."/>
+                    <Label text="   - If you play multiple cards at once, all must be of the same rank."/>
+                    <Label text="   - Four cards of the same rank in a row discards the entire play pile."/>
+                    <Label text="   - A card with rank 2 can be played on any card, regardless of rank."/>
+                    <Label text="   - A card with rank 10 discards the play pile and allows you to start a new turn."/>
+                    <Label text="3. If you have no legal move, click the play pile to draw all its cards."/>
+                    <Label text="4. Then draw cards from the draw pile until you have three cards in your hand."/>
+                    <Label text="5. When your hand and draw pile are empty, play your face-up cards."/>
+                    <Label text="6. Once your face-up cards are gone, play your face-down cards."/>
+                    <Label text="7. The first player to play all their cards successfully wins the game."/>
+                </children>
+            </VBox>
+        </children>
+    </VBox>
+    
+    <StackPane AnchorPane.leftAnchor="400.0" AnchorPane.rightAnchor="400.0" AnchorPane.topAnchor="340.0" AnchorPane.bottomAnchor="340.0">
+        <children>
+            <HBox spacing="40" alignment="CENTER">
+                <children>
+                    <Pane fx:id="playPilePane"
+                        minWidth="80" maxWidth="80"
+                        minHeight="120" maxHeight="120"
+                        prefWidth="80" prefHeight="120"
+                        style="
+                            -fx-border-color: rgba(80, 0, 0, 0.6);
+                            -fx-border-width: 2;
+                            -fx-border-style: dashed;
+                            -fx-border-radius: 6;
+                            -fx-background-color: rgba(255, 255, 255, 0.1);
+                            -fx-background-radius: 6;"/>
+                    <Pane fx:id="drawPilePane" minHeight="120.0" minWidth="80.0" prefHeight="120.0" prefWidth="80.0" />
+                </children>
+            </HBox>
+        </children>
+    </StackPane>
+
+    <VBox fx:id="topContainer" spacing="10" AnchorPane.topAnchor="10.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" prefHeight="200.0">
+        <children>
+            <Pane fx:id="handPane3" VBox.vgrow="ALWAYS" />
+            <Pane fx:id="tablePane3" VBox.vgrow="ALWAYS" />
+            <Pane fx:id="idPane3" minHeight="30.0" prefHeight="30.0">
+                <children>
+                    <Label fx:id="player3Label"
+                        minWidth="270.0"
+                        prefWidth="270.0"
+                        alignment="CENTER"
+                        rotate="180"/>
+                </children>
+            </Pane>
+        </children>
+    </VBox>
+
+    <VBox fx:id="bottomContainer" spacing="10" AnchorPane.bottomAnchor="10.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" prefHeight="200.0">
+        <children>
+            <Pane fx:id="idPane1" minHeight="30.0" prefHeight="30.0">
+                <children>
+                    <Label fx:id="player1Label"
+                        minWidth="270.0"
+                        prefWidth="270.0"
+                        alignment="CENTER"/>
+                </children>
+            </Pane>
+            <Pane fx:id="tablePane1" VBox.vgrow="ALWAYS" />
+            <Pane fx:id="handPane1" VBox.vgrow="ALWAYS" />
+        </children>
+    </VBox>
+
+    <HBox fx:id="leftContainer" spacing="10" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="200.0" AnchorPane.bottomAnchor="200.0" prefWidth="200.0">
+        <children>
+            <Pane fx:id="handPane2" HBox.hgrow="ALWAYS" />
+            <Pane fx:id="tablePane2" HBox.hgrow="ALWAYS" />
+            <Pane fx:id="idPane2" minWidth="30.0" prefWidth="30.0">
+                <children>
+                    <Label fx:id="player2Label"
+                        minWidth="270.0"
+                        prefWidth="270.0"
+                        alignment="CENTER"
+                        rotate="90"
+                        translateX="-120"/>
+                </children>
+            </Pane>
+        </children>
+    </HBox>
+
+    <HBox fx:id="rightContainer" spacing="10" AnchorPane.rightAnchor="10.0" AnchorPane.topAnchor="200.0" AnchorPane.bottomAnchor="200.0" prefWidth="200.0">
+        <children>
+            <Pane fx:id="idPane4" minWidth="30.0" prefWidth="30.0">
+                <children>
+                    <Label fx:id="player4Label"
+                        minWidth="270.0"
+                        prefWidth="270.0"
+                        alignment="CENTER"
+                        rotate="-90"
+                        translateX="120"/>
+                </children>
+            </Pane>
+            <Pane fx:id="tablePane4" HBox.hgrow="ALWAYS" />
+            <Pane fx:id="handPane4" HBox.hgrow="ALWAYS" />
+        </children>
+    </HBox>
+
+</AnchorPane>

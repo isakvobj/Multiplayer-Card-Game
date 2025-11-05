@@ -78,7 +78,7 @@ public final class GameLobbyViewControllerTest extends ApplicationTest {
 
         // Initialize controller after UI is loaded.
         WaitForAsyncUtils.waitForFxEvents();
-        controller.initialize(testUser, testGameID);
+        controller.setFields(testUser, testGameID);
 
         // Fetch referances for controller.
         memberList = (ListView<String>) scene.lookup("#memberList");

@@ -84,7 +84,7 @@ public final class LobbyViewControllerTest extends ApplicationTest {
 
         // Initialize controller after UI is loaded.
         WaitForAsyncUtils.waitForFxEvents();
-        controller.initialize(testUser);
+        controller.setUser(testUser);
 
         // Fetch referances for controller.
         lobbyList = (ListView<String>) scene.lookup("#lobbyList");

@@ -12,7 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.controllers.ClientAppMainController;
+import no.ntnu.it1901.gr2510.kortkompis.ClientAppMainController;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 /**
@@ -48,10 +48,10 @@ public class LobbyViewController {
     @FXML private Button backButton;
 
     /**
-     * Initializes the lobby view controller.
+     * Initializes the user of the lobby view controller.
      * @param user the <code>UserData</code> of the logged in user
      */
-    public void initialize(final UserData user) {
+    public void setUser(final UserData user) {
         this.user = user;
 
         // Fake data intil videre.
@@ -83,7 +83,7 @@ public class LobbyViewController {
             getClass().getResource("GameLobbyView.fxml"));
         Parent root = loader.load();
         GameLobbyViewController controller = loader.getController();
-        controller.initialize(user, lobbyID);
+        controller.setFields(user, lobbyID);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Game " + lobbyID);
@@ -130,7 +130,7 @@ public class LobbyViewController {
     private void goBack() throws IOException {
         Stage stage = (Stage) backButton.getScene().getWindow();
         FXMLLoader loader = new FXMLLoader(
-            getClass().getResource("../controllers/ClientAppMain.fxml"));
+            getClass().getResource("../ClientAppMain.fxml"));
         Parent root = loader.load();
         ClientAppMainController controller = loader.getController();
         controller.setUser(user);

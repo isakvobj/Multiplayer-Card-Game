@@ -39,17 +39,17 @@ public class CardImageLoaderTest {
     /**
      * Expected row index for DIAMONDS suit in the sprite sheet.
      */
-    private static final int EXPECTED_ROW_DIAMONDS = 2;
+    private static final int EXPECTED_ROW_DIAMONDS = 3;
 
     /**
      * Expected row index for SPADES suit in the sprite sheet.
      */
-    private static final int EXPECTED_ROW_SPADES = 3;
+    private static final int EXPECTED_ROW_SPADES = 0;
 
     /**
      * Expected row index for CLUBS suit in the sprite sheet.
      */
-    private static final int EXPECTED_ROW_CLUBS = 4;
+    private static final int EXPECTED_ROW_CLUBS = 2;
 
     /**
      * Expected column index for KING rank in the sprite sheet.

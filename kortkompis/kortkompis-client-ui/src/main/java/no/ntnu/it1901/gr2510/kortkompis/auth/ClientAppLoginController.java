@@ -1,4 +1,4 @@
-package no.ntnu.it1901.gr2510.kortkompis.controllers;
+package no.ntnu.it1901.gr2510.kortkompis.auth;
 
 import java.io.IOException;
 
@@ -14,7 +14,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
-import no.ntnu.it1901.gr2510.kortkompis.auth.LoginHandler;
+import no.ntnu.it1901.gr2510.kortkompis.ClientAppMainController;
 import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 
@@ -96,7 +96,7 @@ public class ClientAppLoginController {
                 usernameField.getText(), passwordField.getText());
             Stage stage = (Stage) loginButton.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("ClientAppMain.fxml"));
+                getClass().getResource("../ClientAppMain.fxml"));
             Parent root = loader.load();
             ClientAppMainController controller = loader.getController();
             controller.setUser(user);
