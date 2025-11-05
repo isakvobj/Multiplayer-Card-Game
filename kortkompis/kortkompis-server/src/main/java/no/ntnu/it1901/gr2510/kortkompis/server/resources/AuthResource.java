@@ -7,11 +7,12 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.core.MediaType;
 import no.ntnu.it1901.gr2510.kortkompis.models.ProblemResponse;
+import no.ntnu.it1901.gr2510.kortkompis.models.auth.AuthLoginRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.auth.AuthRegisterRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.auth.AuthResponse;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.TokenService;
-import no.ntnu.it1901.gr2510.kortkompis.models.AuthLoginRequest;
-import no.ntnu.it1901.gr2510.kortkompis.models.AuthRegisterRequest;
-import no.ntnu.it1901.gr2510.kortkompis.models.AuthResponse;
+
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;

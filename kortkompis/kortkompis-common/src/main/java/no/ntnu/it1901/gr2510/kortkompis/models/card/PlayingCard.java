@@ -1,7 +1,16 @@
-package no.ntnu.it1901.gr2510.kortkompis.models;
+package no.ntnu.it1901.gr2510.kortkompis.models.card;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+@JsonAutoDetect(
+    getterVisibility = JsonAutoDetect.Visibility.NONE,
+    isGetterVisibility = JsonAutoDetect.Visibility.NONE,
+    fieldVisibility = JsonAutoDetect.Visibility.ANY
+)
 public final class PlayingCard {
 
     /**
@@ -23,7 +32,11 @@ public final class PlayingCard {
      * @param rank The rank of the card
      * @param suit The suit of the card
      */
-    public PlayingCard(final Rank rank, final Suit suit) {
+    @JsonCreator
+    public PlayingCard(
+        @JsonProperty("rank") final Rank rank,
+        @JsonProperty("suit") final Suit suit
+    ) {
         this.rank = rank;
         this.suit = suit;
     }

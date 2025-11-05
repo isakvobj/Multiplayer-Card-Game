@@ -7,7 +7,14 @@ import io.quarkus.test.vertx.UniAsserter;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
-import no.ntnu.it1901.gr2510.kortkompis.models.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.game.Game;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.MoveRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.MoveType;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.GameLobbyEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.repository.GameLobbyRepository;
@@ -19,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,7 +61,7 @@ class GameLobbyServiceTest {
         gameLobby.id = id;
         gameLobby.setOwner(owner);
         gameLobby.addUser(owner);
-        gameLobby.setState(GameLobbyState.INACTIVE);
+        gameLobby.setState(GameLobbyState.NOT_STARTED);
         return gameLobby;
     }
 
@@ -72,7 +81,8 @@ class GameLobbyServiceTest {
             // Then
             createdLobby -> {
                 assertNotNull(createdLobby);
-                assertEquals(GameLobbyState.INACTIVE, createdLobby.getState());
+                assertEquals(
+                    GameLobbyState.NOT_STARTED, createdLobby.getState());
                 assertEquals(owner, createdLobby.getOwner());
                 assertEquals(List.of(owner), createdLobby.getUsers());
             });
@@ -212,5 +222,300 @@ class GameLobbyServiceTest {
         // When / Then
         asserter.assertThat(() -> service.getLobbies(),
             items -> assertEquals(List.of(lobby1, lobby2), items));
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void startGame_whenNotInLobby_throwsBadRequest(final UniAsserter asserter) {
+        // Given
+        var startingUser = user(7L, "g");
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.startGame(startingUser),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void startGame_whenNotOwner_throwsBadRequest(final UniAsserter asserter) {
+        // Given
+        var startingUser = user(7L, "g");
+        var startingLobby = lobby(10L, user(1L, "owner"));
+        startingLobby.addUser(startingUser);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.startGame(startingUser),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void startGame_whenLobbyActive_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var owner = user(7L, "owner");
+        var startingLobby = lobby(10L, owner);
+        startingLobby.setState(GameLobbyState.ACTIVE);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.startGame(owner),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void startGame_whenOwner_gameNotNull(final UniAsserter asserter) {
+        // Given
+        var owner = user(7L, "owner");
+        var startingLobby = lobby(10L, owner);
+
+        // When
+        asserter.execute(() -> service.startGame(owner));
+
+        // Then
+        asserter.assertThat(
+            () -> Uni.createFrom().item(startingLobby.getGame()),
+            game -> assertNotNull(game));
+        asserter.assertThat(
+            () -> Uni.createFrom().item(startingLobby.getState()),
+            state -> assertEquals(GameLobbyState.ACTIVE, state));
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void getUserGameState_whenNotInLobby_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "g");
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.getUserGameState(gameUser),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void getUserGameState_whenLobbyNotActive_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "user");
+        lobby(10L, gameUser);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.getUserGameState(gameUser),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void getUserGameState_whenLobbyActive_returnsUserGameState(
+        final UniAsserter asserter) {
+        // Given
+        var state = new UserGameState(
+            0,                                               // currentTurn
+            List.of(7L),                                     // turnOrder
+            20,                                              // drawPileSize
+            10,                                              // playPileSize
+            new PlayingCard(Rank.FIVE, Suit.CLUBS),          // playPileTop
+            List.of(2),                                      // tableFaceDown
+            List.of(List.of(
+                new PlayingCard(Rank.JACK, Suit.DIAMONDS))), // tableFaceUp
+            List.of(1),                                      // handSizes
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS))  // cardHand
+        );
+        Game game = mock(Game.class);
+        when(game.getUserGameState(7L)).thenReturn(state);
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter.assertThat(() -> service.getUserGameState(gameUser),
+            returnedState -> assertEquals(state, returnedState));
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMove_whenNotInLobby_throwsBadRequest(final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "g");
+        var move = new MoveRequest(MoveType.DRAW_PLAY_PILE, null, 0);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.playMove(gameUser, move),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMove_whenLobbyNotActive_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "user");
+        lobby(10L, gameUser);
+        var move = new MoveRequest(MoveType.DRAW_PLAY_PILE, null, 0);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.playMove(gameUser, move),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveHand_whenCardsNull_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+
+        var move = new MoveRequest(MoveType.HAND, null, 0);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.playMove(gameUser, move),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveTableFaceUp_whenCardsNull_throwsBadRequest(
+        final UniAsserter asserter) {
+        // Given
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+
+        var move = new MoveRequest(MoveType.TABLE_FACE_UP, null, 0);
+
+        // When / Then
+        asserter.assertFailedWith(() -> service.playMove(gameUser, move),
+            BadRequestException.class);
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveHand_whenLobbyActive_playsMove(final UniAsserter asserter) {
+        // Given
+        var move = new MoveRequest(
+            MoveType.HAND,
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS)),
+            0
+        );
+        Game game = mock(Game.class);
+        doNothing().when(game).playCardFromHand(7L, move.cards());
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter
+            .assertThat(
+                () -> service.playMove(gameUser, move),
+                result -> verify(game).playCardFromHand(7L, move.cards())
+            );
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveTableFaceUp_whenLobbyActive_playsMove(
+        final UniAsserter asserter) {
+        // Given
+        var move = new MoveRequest(
+            MoveType.TABLE_FACE_UP,
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS)),
+            0
+        );
+        Game game = mock(Game.class);
+        doNothing().when(game).playCardFromFaceUp(7L, move.cards());
+        when(game.isGameFinished()).thenReturn(false);
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter
+            .assertThat(
+                () -> service.playMove(gameUser, move),
+                result -> verify(game).playCardFromFaceUp(7L, move.cards())
+            );
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveTableFaceDown_whenLobbyActive_playsMove(
+        final UniAsserter asserter) {
+        // Given
+        var move = new MoveRequest(MoveType.TABLE_FACE_DOWN, null, 1);
+        Game game = mock(Game.class);
+        doNothing().when(game).playCardFromFaceDown(7L, 1);
+        when(game.isGameFinished()).thenReturn(false);
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter
+            .assertThat(
+                () -> service.playMove(gameUser, move),
+                result -> verify(game).playCardFromFaceDown(7L, 1)
+            );
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMoveDrawPlayPile_whenLobbyActive_playsMove(
+        final UniAsserter asserter) {
+        // Given
+        var move = new MoveRequest(MoveType.DRAW_PLAY_PILE, null, 0);
+        Game game = mock(Game.class);
+        doNothing().when(game).drawPlayPile(7L);
+        when(game.isGameFinished()).thenReturn(false);
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter
+            .assertThat(
+                () -> service.playMove(gameUser, move),
+                result -> verify(game).drawPlayPile(7L)
+            );
+    }
+
+    @Test
+    @TestReactiveTransaction
+    void playMove_whenGameFinished_updatesState(
+        final UniAsserter asserter) {
+        // Given
+        var move = new MoveRequest(MoveType.DRAW_PLAY_PILE, null, 0);
+        Game game = mock(Game.class);
+        doNothing().when(game).drawPlayPile(7L);
+        when(game.isGameFinished()).thenReturn(true);
+
+        var gameUser = user(7L, "user");
+        var gameLobby = lobby(10L, gameUser);
+        gameLobby.setState(GameLobbyState.ACTIVE);
+        gameLobby.setGame(game);
+
+        // When / Then
+        asserter
+            .assertThat(
+                () -> service.playMove(gameUser, move),
+                result -> {
+                    verify(game).drawPlayPile(7L);
+                    verify(game).isGameFinished();
+                    assertEquals(gameLobby.getState(), GameLobbyState.FINISHED);
+                }
+            );
     }
 }

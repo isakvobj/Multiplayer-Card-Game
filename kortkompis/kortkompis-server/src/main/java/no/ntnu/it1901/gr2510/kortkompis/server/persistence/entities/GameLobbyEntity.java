@@ -4,6 +4,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.quarkus.hibernate.reactive.panache.PanacheEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -11,8 +12,10 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
-import no.ntnu.it1901.gr2510.kortkompis.models.GameLobby;
-import no.ntnu.it1901.gr2510.kortkompis.models.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.game.Game;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.GameLobby;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.server.persistence.converters.GameJsonConverter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +38,13 @@ public final class GameLobbyEntity extends PanacheEntity {
     @OneToOne
     @JoinColumn(name = "owner_id", unique = true)
     private UserEntity owner;
+
+    /**
+     * The current game in the lobby.
+     */
+    @Convert(converter = GameJsonConverter.class)
+    @Column(name = "game", columnDefinition = "jsonb")
+    private Game game;
 
     /**
      * The users associated with this lobby.
@@ -103,6 +113,7 @@ public final class GameLobbyEntity extends PanacheEntity {
 
     /**
      * Add new user to the lobby.
+     *
      * @param user user to add to the lobby.
      */
     public void addUser(final UserEntity user) {
@@ -112,11 +123,30 @@ public final class GameLobbyEntity extends PanacheEntity {
 
     /**
      * Remove user from the lobby.
+     *
      * @param user user to remove from the lobby.
      */
     public void removeUser(final UserEntity user) {
         this.users.remove(user);
         user.setLobby(null);
+    }
+
+    /**
+     * Set the game of the lobby.
+     *
+     * @param game new Game
+     */
+    public void setGame(final Game game) {
+        this.game = game;
+    }
+
+    /**
+     * Current game of the lobby.
+     *
+     * @return current Game
+     */
+    public Game getGame() {
+        return this.game;
     }
 
     /**

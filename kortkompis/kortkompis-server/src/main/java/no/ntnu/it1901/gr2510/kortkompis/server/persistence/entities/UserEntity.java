@@ -6,7 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import no.ntnu.it1901.gr2510.kortkompis.models.User;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.User;
 
 /**
  * Entity representing a user in the system.

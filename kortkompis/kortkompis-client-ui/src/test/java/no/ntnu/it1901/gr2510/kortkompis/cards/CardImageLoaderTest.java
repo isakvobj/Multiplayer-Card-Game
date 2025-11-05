@@ -12,9 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javafx.scene.image.ImageView;
-import no.ntnu.it1901.gr2510.kortkompis.models.PlayingCard;
-import no.ntnu.it1901.gr2510.kortkompis.models.Rank;
-import no.ntnu.it1901.gr2510.kortkompis.models.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
 
 /**
  * Unit tests for the {@link CardImageLoader} class.

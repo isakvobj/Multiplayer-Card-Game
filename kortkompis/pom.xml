@@ -41,6 +41,11 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>${project.groupId}</groupId>
+                <artifactId>kortkompis-server-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit.version}</version>
@@ -183,6 +188,7 @@
         <module>kortkompis-client-core</module>
         <module>kortkompis-client-ui</module>
         <module>kortkompis-client-persistence</module>
+        <module>kortkompis-server-core</module>
         <module>kortkompis-server</module>
         <module>kortkompis-common</module>
     </modules>

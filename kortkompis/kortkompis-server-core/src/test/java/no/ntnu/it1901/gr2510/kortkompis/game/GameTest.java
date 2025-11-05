@@ -1,6 +1,7 @@
 package no.ntnu.it1901.gr2510.kortkompis.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -13,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import no.ntnu.it1901.gr2510.kortkompis.models.PlayingCard;
-import no.ntnu.it1901.gr2510.kortkompis.models.Rank;
-import no.ntnu.it1901.gr2510.kortkompis.models.Suit;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserGameState;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 
 public class GameTest {
 
@@ -47,11 +48,11 @@ public class GameTest {
     @Test
     void givenZeroPlayers_whenConstructor_throwsError() {
         // Given
-        int numPlayers = 0;
+        List<Long> players = Collections.emptyList();
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
-            new Game(numPlayers, fullDeck);
+            new Game(players, false, fullDeck);
         });
 
         // Then
@@ -67,12 +68,12 @@ public class GameTest {
     @Test
     void givenEmptyDeck_whenConstructor_throwsError() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         List<PlayingCard> deck = List.of();
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
-            new Game(numPlayers, deck);
+            new Game(players, false, deck);
         });
 
         // Then
@@ -85,31 +86,37 @@ public class GameTest {
     @Test
     void givenInitialGame_whenGetUserGameState_returnsCorrectState() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         final int containersPerPlayer = 3;
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
         List<UserGameState> states = new ArrayList<>();
-        for (int i = 0; i < numPlayers; i++) {
-            int playerIndex = i;
+        for (Long playerId : players) {
             UserGameState state = assertDoesNotThrow(() -> {
-                return game.getUserGameState(playerIndex);
+                return game.getUserGameState(playerId);
             });
             states.add(state);
         }
 
         // Then
-        for (int i = 0; i < numPlayers; i++) {
+        for (int i = 0; i < players.size(); i++) {
             UserGameState state = states.get(i);
 
             assertEquals(0, state.currentTurn());
 
+            for (int j = 0; j < players.size(); j++) {
+                int playerIndex = (j + i) % players.size();
+                assertEquals(
+                    players.get(playerIndex),
+                    state.turnOrder().get(j));
+            }
+
             final int cardsPerPlayer = NUM_PLAYER_CARDS * containersPerPlayer;
             assertEquals(
-                fullDeck.size() - numPlayers * cardsPerPlayer,
+                fullDeck.size() - players.size() * cardsPerPlayer,
                 state.drawPileSize()
             );
 
@@ -123,11 +130,16 @@ public class GameTest {
             for (List<PlayingCard> faceUpCards : state.tableFaceUp()) {
                 assertEquals(NUM_PLAYER_CARDS, faceUpCards.size());
             }
-            int deckIndex = fullDeck.size() - NUM_PLAYER_CARDS * numPlayers - 1;
+            int deckIndex = fullDeck.size()
+                            - NUM_PLAYER_CARDS * players.size() - 1;
             for (int cardNum = 0; cardNum < NUM_PLAYER_CARDS; cardNum++) {
-                for (int j = 0; j < numPlayers; j++) {
+                for (int j = 0; j < players.size(); j++) {
                     PlayingCard expected = fullDeck.get(deckIndex);
-                    PlayingCard got = state.tableFaceUp().get(j).get(cardNum);
+                    int playerIndex = (j + players.size() - i) % players.size();
+                    PlayingCard got = state
+                        .tableFaceUp()
+                        .get(playerIndex)
+                        .get(cardNum);
                     assertEquals(expected, got);
 
                     deckIndex--;
@@ -139,14 +151,14 @@ public class GameTest {
             }
 
             assertEquals(NUM_PLAYER_CARDS, state.cardHand().size());
-            final int tableCards = NUM_PLAYER_CARDS * numPlayers * 2;
+            final int tableCards = NUM_PLAYER_CARDS * players.size() * 2;
             deckIndex = fullDeck.size() - tableCards - i - 1;
             for (int cardNum = 0; cardNum < NUM_PLAYER_CARDS; cardNum++) {
                 PlayingCard expected = fullDeck.get(deckIndex);
                 PlayingCard got = state.cardHand().get(cardNum);
                 assertEquals(expected, got);
 
-                deckIndex -= numPlayers;
+                deckIndex -= players.size();
             }
         }
     }
@@ -158,17 +170,17 @@ public class GameTest {
     @Test
     void givenInitialGame_whenNotFirstPlayerPlays_throwsError() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
         List<String> messages = new ArrayList<>();
-        for (int i = 1; i < numPlayers; i++) {
+        for (int i = 1; i < players.size(); i++) {
             int playerIndex = i;
 
-            final int tableCards = numPlayers * NUM_PLAYER_CARDS * 2;
+            final int tableCards = players.size() * NUM_PLAYER_CARDS * 2;
             final int handIndex = tableCards - playerIndex;
             var exception = assertThrows(IllegalStateException.class, () -> {
                 game.playCardFromHand(
@@ -178,7 +190,7 @@ public class GameTest {
             });
             messages.add(exception.getMessage());
 
-            final int faceDownCards = numPlayers * NUM_PLAYER_CARDS;
+            final int faceDownCards = players.size() * NUM_PLAYER_CARDS;
             final int faceUpIndex = faceDownCards - playerIndex;
             exception = assertThrows(IllegalStateException.class, () -> {
                 game.playCardFromFaceUp(
@@ -212,13 +224,13 @@ public class GameTest {
     @Test
     void givenInitialGame_whenPlayCardFromFaceUp_throwsError() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
-        final int faceUpIndex = numPlayers * NUM_PLAYER_CARDS;
+        final int faceUpIndex = players.size() * NUM_PLAYER_CARDS;
         var exception = assertThrows(IllegalStateException.class, () -> {
             game.playCardFromFaceUp(
                 0,
@@ -237,9 +249,9 @@ public class GameTest {
     @Test
     void givenInitialGame_whenPlayCardFromFaceDown_throwsError() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
@@ -258,10 +270,10 @@ public class GameTest {
     @Test
     void givenFaceUpCardsNotEmpty_whenPlayCardFromFaceDwon_throwsError() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS * 2;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS * 2;
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck.subList(0, numCards));
+            return new Game(players, false, fullDeck.subList(0, numCards));
         });
 
         // When
@@ -283,9 +295,9 @@ public class GameTest {
     @Test
     void givenInitialGame_whenDrawPlayPile_throwsError() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
@@ -306,10 +318,10 @@ public class GameTest {
     @Test
     void givenEmptyCards_whenPlayCards_throwsError() {
         // Given
-        final int numPlayers = 4;
-        int numCards = numPlayers * NUM_PLAYER_CARDS * 2;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        int numCards = players.size() * NUM_PLAYER_CARDS * 2;
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck.subList(0, numCards));
+            return new Game(players, false, fullDeck.subList(0, numCards));
         });
 
         // When
@@ -328,11 +340,11 @@ public class GameTest {
     @Test
     void givenWrongCards_whenPlayCards_throwsError() {
         // Given
-        final int numPlayers = 4;
-        int numCards = numPlayers * NUM_PLAYER_CARDS * 2;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        int numCards = players.size() * NUM_PLAYER_CARDS * 2;
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -351,17 +363,17 @@ public class GameTest {
     @Test
     void givenNotEqualCards_whenPlayCards_throwsError() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS * 2;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS * 2;
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
         var exception = assertThrows(IllegalArgumentException.class, () -> {
-            final int index1 = numPlayers * NUM_PLAYER_CARDS;
-            final int index2 = numPlayers * (NUM_PLAYER_CARDS + 1);
+            final int index1 = players.size() * NUM_PLAYER_CARDS;
+            final int index2 = players.size() * (NUM_PLAYER_CARDS + 1);
             PlayingCard firstCard = deck.get(deck.size() - index1 - 1);
             PlayingCard secondCard = deck.get(deck.size() - index2 - 1);
             game.playCardFromFaceUp(0, List.of(firstCard, secondCard));
@@ -377,11 +389,11 @@ public class GameTest {
     @Test
     void givenInvalidIndex_whenPlayCardFromFaceDown_throwsError() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS;
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -400,13 +412,13 @@ public class GameTest {
     @Test
     void givenEmptyPlayPile_whenPlayCardFromHand_updatesState() {
         // Given
-        final int numPlayers = 4;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, fullDeck);
+            return new Game(players, false, fullDeck);
         });
 
         // When
-        final int index = numPlayers * NUM_PLAYER_CARDS * 2;
+        final int index = players.size() * NUM_PLAYER_CARDS * 2;
         PlayingCard card = fullDeck.get(fullDeck.size() - index - 1);
         assertDoesNotThrow(() -> {
             game.playCardFromHand(0, List.of(card));
@@ -420,7 +432,7 @@ public class GameTest {
         assertEquals(1, state.currentTurn());
         final int cardsPerPlayer = NUM_PLAYER_CARDS * 3;
         assertEquals(
-            fullDeck.size() - numPlayers * cardsPerPlayer - 1,
+            fullDeck.size() - players.size() * cardsPerPlayer - 1,
             state.drawPileSize()
         );
         assertEquals(1, state.playPileSize());
@@ -436,15 +448,15 @@ public class GameTest {
     @Test
     void givenEmptyPlayPile_whenPlayCardFromFaceUp_updatesState() {
         // Given
-        final int numPlayers = 4;
-        int numCards = numPlayers * NUM_PLAYER_CARDS * 2;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        int numCards = players.size() * NUM_PLAYER_CARDS * 2;
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
-        final int index = numPlayers * NUM_PLAYER_CARDS;
+        final int index = players.size() * NUM_PLAYER_CARDS;
         PlayingCard card = deck.get(deck.size() - index - 1);
         assertDoesNotThrow(() -> {
             game.playCardFromFaceUp(0, List.of(card));
@@ -469,11 +481,11 @@ public class GameTest {
     @Test
     void givenEmptyPlayPile_whenPlayCardFromFaceDown_updatesState() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS;
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -499,14 +511,14 @@ public class GameTest {
     @Test
     void givenRankTen_whenPlayCards_removesPlayPile() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS;
 
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         PlayingCard card = new PlayingCard(Rank.TEN, Suit.HEARTS);
         deck.addFirst(card);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -531,21 +543,21 @@ public class GameTest {
     @Test
     void givenEqualCards_whenPlayCards_removesPlayPile() {
         // Given
-        final int numPlayers = 4;
-        int numCards = numPlayers * NUM_PLAYER_CARDS;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        int numCards = players.size() * NUM_PLAYER_CARDS;
 
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         PlayingCard card = new PlayingCard(Rank.THREE, Suit.HEARTS);
-        for (int i = 0; i < numPlayers; i++) {
+        for (int i = 0; i < players.size(); i++) {
             deck.addFirst(card);
         }
 
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
-        for (int i = 0; i < numPlayers; i++) {
+        for (int i = 0; i < players.size(); i++) {
             int playerIndex = i;
             assertDoesNotThrow(() -> {
                 game.playCardFromFaceUp(playerIndex, List.of(card));
@@ -557,7 +569,7 @@ public class GameTest {
             return game.getUserGameState(0);
         });
 
-        assertEquals(numPlayers - 1, state.currentTurn());
+        assertEquals(players.size() - 1, state.currentTurn());
         assertEquals(0, state.playPileSize());
         assertNull(state.playPileTop());
     }
@@ -569,8 +581,8 @@ public class GameTest {
     @Test
     void givenLowerCard_whenPlayCardFromFaceUp_throwsError() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers * NUM_PLAYER_CARDS;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size() * NUM_PLAYER_CARDS;
 
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         PlayingCard card1 = new PlayingCard(Rank.FIVE, Suit.HEARTS);
@@ -579,7 +591,7 @@ public class GameTest {
         deck.addFirst(card2);
 
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -601,8 +613,8 @@ public class GameTest {
     @Test
     void givenLowerCard_whenPlayCardFromFaceDown_drawsPile() {
         // Given
-        final int numPlayers = 4;
-        final int numCards = numPlayers;
+        List<Long> players = List.of(0L, 1L, 2L, 3L);
+        final int numCards = players.size();
 
         List<PlayingCard> deck = fullDeck.subList(0, numCards);
         PlayingCard card1 = new PlayingCard(Rank.FIVE, Suit.HEARTS);
@@ -611,7 +623,7 @@ public class GameTest {
         deck.addFirst(card2);
 
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
 
         // When
@@ -643,12 +655,12 @@ public class GameTest {
     @Test
     void givenFinishedGame_whenPlayCards_throwsError() {
         // Given
-        int numPlayers = 1;
+        List<Long> players = List.of(0L);
 
         PlayingCard card = new PlayingCard(Rank.TEN, Suit.HEARTS);
         List<PlayingCard> deck = List.of(card);
         Game game = assertDoesNotThrow(() -> {
-            return new Game(numPlayers, deck);
+            return new Game(players, false, deck);
         });
         assertDoesNotThrow(() -> {
             game.playCardFromFaceDown(0, 0);

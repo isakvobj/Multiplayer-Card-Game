@@ -3,9 +3,9 @@ package no.ntnu.it1901.gr2510.kortkompis.cards;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
-import no.ntnu.it1901.gr2510.kortkompis.models.PlayingCard;
-import no.ntnu.it1901.gr2510.kortkompis.models.Rank;
-import no.ntnu.it1901.gr2510.kortkompis.models.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
 
 /**
  * This class is responsible for loading and extracting images of

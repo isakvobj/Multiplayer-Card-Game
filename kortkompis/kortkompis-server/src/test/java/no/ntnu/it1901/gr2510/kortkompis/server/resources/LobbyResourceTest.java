@@ -6,7 +6,13 @@ import io.quarkus.test.security.TestSecurity;
 import io.restassured.http.ContentType;
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
-import no.ntnu.it1901.gr2510.kortkompis.models.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.GameLobbyState;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.MoveRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.MoveType;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.GameLobbyEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
@@ -18,6 +24,7 @@ import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.contains;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -57,7 +64,7 @@ class LobbyResourceTest {
         gameLobby.id = id;
         gameLobby.setOwner(owner);
         gameLobby.addUser(owner);
-        gameLobby.setState(GameLobbyState.INACTIVE);
+        gameLobby.setState(GameLobbyState.NOT_STARTED);
         return gameLobby;
     }
 
@@ -74,8 +81,10 @@ class LobbyResourceTest {
             Uni.createFrom().item(l));
 
         given().when().post("/lobbies").then().statusCode(StatusCode.CREATED)
-            .contentType(ContentType.JSON).body("id", is(10))
-            .body("state", is("INACTIVE")).body("owner.username", is("alice"));
+            .contentType(ContentType.JSON)
+            .body("id", is(10))
+            .body("state", is("NOT_STARTED"))
+            .body("owner.username", is("alice"));
 
         verify(gameLobbyService).createLobby(alice);
     }
@@ -108,8 +117,10 @@ class LobbyResourceTest {
             Uni.createFrom().item(l));
 
         given().when().post("/lobbies/13/join").then().statusCode(StatusCode.OK)
-            .contentType(ContentType.JSON).body("id", is(13))
-            .body("state", is("INACTIVE")).body("owner.username", is("owner"));
+            .contentType(ContentType.JSON)
+            .body("id", is(13))
+            .body("state", is("NOT_STARTED"))
+            .body("owner.username", is("owner"));
 
         verify(gameLobbyService).joinLobby(carol, 13L);
     }
@@ -127,8 +138,10 @@ class LobbyResourceTest {
             Uni.createFrom().item(l));
 
         given().when().get("/lobbies/current").then().statusCode(StatusCode.OK)
-            .contentType(ContentType.JSON).body("id", is(13))
-            .body("state", is("INACTIVE")).body("owner.username", is("carol"));
+            .contentType(ContentType.JSON)
+            .body("id", is(13))
+            .body("state", is("NOT_STARTED"))
+            .body("owner.username", is("carol"));
 
         verify(gameLobbyService).currentLobby(carol);
     }
@@ -149,6 +162,119 @@ class LobbyResourceTest {
             .statusCode(StatusCode.NO_CONTENT);
 
         verify(gameLobbyService).leaveLobby(dave);
+    }
+
+    @Test
+    @TestSecurity(user = "dave", roles = {AuthService.ROLE_USER})
+    void startGame_returnsNoContent() {
+        var dave = user(4L, "dave");
+
+        when(
+            authService.getUser(org.mockito.ArgumentMatchers.any())).thenReturn(
+            Uni.createFrom().item(dave));
+        when(gameLobbyService.startGame(dave)).thenReturn(
+            Uni.createFrom().voidItem());
+
+        given().when().post("/lobbies/current/start").then()
+            .statusCode(StatusCode.NO_CONTENT);
+
+        verify(gameLobbyService).startGame(dave);
+    }
+
+    @Test
+    @TestSecurity(user = "dave", roles = {AuthService.ROLE_USER})
+    void getUserGameState_returnsUserGameState() {
+        var dave = user(4L, "dave");
+        var state = new UserGameState(
+            0,                                               // currentTurn
+            List.of(1L),                                     // turnOrder
+            20,                                              // drawPileSize
+            10,                                              // playPileSize
+            new PlayingCard(Rank.FIVE, Suit.CLUBS),          // playPileTop
+            List.of(2),                                      // tableFaceDown
+            List.of(List.of(
+                new PlayingCard(Rank.JACK, Suit.DIAMONDS))), // tableFaceUp
+            List.of(1),                                      // handSizes
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS))  // cardHand
+        );
+
+        when(
+            authService.getUser(org.mockito.ArgumentMatchers.any())).thenReturn(
+            Uni.createFrom().item(dave));
+        when(gameLobbyService.getUserGameState(dave)).thenReturn(
+            Uni.createFrom().item(state));
+
+        given().when().get("/lobbies/current/game").then()
+            .statusCode(StatusCode.OK)
+            .contentType(ContentType.JSON)
+            .body("currentTurn", is(0))
+            .body("turnOrder", contains(1))
+            .body("drawPileSize", is(20))
+            .body("playPileSize", is(10))
+            .body("playPileTop.rank", is("FIVE"))
+            .body("playPileTop.suit", is("CLUBS"))
+            .body("tableFaceDown", contains(2))
+            .body("tableFaceUp[0][0].rank", is("JACK"))
+            .body("tableFaceUp[0][0].suit", is("DIAMONDS"))
+            .body("handSizes", contains(1))
+            .body("cardHand[0].rank", is("TEN"))
+            .body("cardHand[0].suit", is("HEARTS"));
+
+        verify(gameLobbyService).getUserGameState(dave);
+    }
+
+    @Test
+    @TestSecurity(user = "dave", roles = {AuthService.ROLE_USER})
+    void playMove_returnsUserGameState() {
+        var dave = user(4L, "dave");
+        var state = new UserGameState(
+            0,                                               // currentTurn
+            List.of(1L),                                     // turnOrder
+            20,                                              // drawPileSize
+            10,                                              // playPileSize
+            new PlayingCard(Rank.FIVE, Suit.CLUBS),          // playPileTop
+            List.of(2),                                      // tableFaceDown
+            List.of(List.of(
+                new PlayingCard(Rank.JACK, Suit.DIAMONDS))), // tableFaceUp
+            List.of(1),                                      // handSizes
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS))  // cardHand
+        );
+        var move = new MoveRequest(
+            MoveType.HAND,
+            List.of(new PlayingCard(Rank.TEN, Suit.HEARTS)),
+            0
+        );
+
+        when(
+            authService.getUser(org.mockito.ArgumentMatchers.any())).thenReturn(
+            Uni.createFrom().item(dave));
+        when(gameLobbyService.playMove(dave, move)).thenReturn(
+            Uni.createFrom().voidItem());
+        when(gameLobbyService.getUserGameState(dave)).thenReturn(
+            Uni.createFrom().item(state));
+
+        given()
+            .contentType(ContentType.JSON)
+            .body("{\"moveType\":\"HAND\",\"cards\":[{\"rank\""
+            + ":\"TEN\",\"suit\":\"HEARTS\"}],\"cardIndex\":0}")
+            .when().post("/lobbies/current/game").then()
+            .statusCode(StatusCode.OK)
+            .contentType(ContentType.JSON)
+            .body("currentTurn", is(0))
+            .body("turnOrder", contains(1))
+            .body("drawPileSize", is(20))
+            .body("playPileSize", is(10))
+            .body("playPileTop.rank", is("FIVE"))
+            .body("playPileTop.suit", is("CLUBS"))
+            .body("tableFaceDown", contains(2))
+            .body("tableFaceUp[0][0].rank", is("JACK"))
+            .body("tableFaceUp[0][0].suit", is("DIAMONDS"))
+            .body("handSizes", contains(1))
+            .body("cardHand[0].rank", is("TEN"))
+            .body("cardHand[0].suit", is("HEARTS"));
+
+        verify(gameLobbyService).playMove(dave, move);
+        verify(gameLobbyService).getUserGameState(dave);
     }
 }
 

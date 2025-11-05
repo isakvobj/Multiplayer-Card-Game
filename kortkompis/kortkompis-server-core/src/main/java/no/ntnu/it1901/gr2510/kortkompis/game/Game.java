@@ -1,12 +1,22 @@
 package no.ntnu.it1901.gr2510.kortkompis.game;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
-import no.ntnu.it1901.gr2510.kortkompis.models.PlayingCard;
-import no.ntnu.it1901.gr2510.kortkompis.models.Rank;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserGameState;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 
+import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
+import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
+
+
+@JsonAutoDetect(
+    getterVisibility = JsonAutoDetect.Visibility.NONE,
+    isGetterVisibility = JsonAutoDetect.Visibility.NONE,
+    fieldVisibility = JsonAutoDetect.Visibility.ANY
+)
 public final class Game {
 
     /**
@@ -37,6 +47,11 @@ public final class Game {
     private int numPlayers;
 
     /**
+     * The user IDs of the players in the game.
+     */
+    private List<Long> users;
+
+    /**
      * Card container for each player hand.
      */
     private List<List<PlayingCard>> playerHands;
@@ -57,14 +72,26 @@ public final class Game {
     private int currentTurn;
 
     /**
+     * Empty constructor, required by Jackson.
+     */
+    public Game() {
+
+    }
+
+    /**
      * Constructs a new game with the inital state.
-     * @param numPlayers number of players in the game.
+     * @param users user IDs for the players in the game.
+     * @param randomOrder if true, the order of the users will be shuffled.
      * @param deck the inital deck that is used as the draw pile.
      * @throws IllegalArgumentException if deck is empty or number
      * of players is less than one.
      */
-    public Game(final int numPlayers, final List<PlayingCard> deck) {
-        if (numPlayers < 1) {
+    public Game(
+        final List<Long> users,
+        final boolean randomOrder,
+        final List<PlayingCard> deck
+    ) {
+        if (users.isEmpty()) {
             throw new IllegalArgumentException(
                 "Number of players must be at least 1"
             );
@@ -73,7 +100,11 @@ public final class Game {
             throw new IllegalArgumentException("Deck can't be empty");
         }
 
-        this.numPlayers = numPlayers;
+        this.users = new ArrayList<>(users);
+        this.numPlayers = users.size();
+        if (randomOrder) {
+            Collections.shuffle(this.users);
+        }
 
         this.drawPile = new ArrayList<>(deck);
 
@@ -93,16 +124,38 @@ public final class Game {
         currentTurn = 0;
     }
 
+    private static List<PlayingCard> createShuffledDeck() {
+        List<PlayingCard> deck = new ArrayList<>();
+        for (Rank rank : Rank.values()) {
+            for (Suit suit : Suit.values()) {
+                deck.add(new PlayingCard(rank, suit));
+            }
+        }
+        Collections.shuffle(deck);
+
+        return deck;
+    }
+
+    /**
+     * Constructs a new game with a shuffled full deck.
+     * @param users user IDs for the players in the game.
+     * @param randomOrder if true, the order of the users will be shuffled.
+     * @throws IllegalArgumentException if number of players is less than one.
+     */
+    public Game(final List<Long> users, final boolean randomOrder) {
+        this(users, randomOrder, createShuffledDeck());
+    }
+
     /**
      * Plays cards from the hand of the given player.
-     * @param playerIndex the index of the player.
+     * @param userId ID of the player.
      * @param cards the cards the player wants to play.
      * @throws IllegalStateException if it is not the player's turn
      * or if the game is finished.
      * @throws IllegalArgumentException if the move is invalid or illegal.
      */
     public void playCardFromHand(
-        final int playerIndex,
+        final long userId,
         final List<PlayingCard> cards
     ) {
         if (isGameFinished()) {
@@ -110,6 +163,10 @@ public final class Game {
                 "Can't play card when game is finished"
             );
         }
+        if (!users.contains(userId)) {
+            throw new IllegalStateException("Invalid user ID");
+        }
+        int playerIndex = users.indexOf(userId);
         if (playerIndex != currentTurn) {
             throw new IllegalStateException("It is not this player's turn");
         }
@@ -119,14 +176,14 @@ public final class Game {
 
     /**
      * Plays cards from the face up cards of the given player.
-     * @param playerIndex the index of the player
+     * @param userId ID of the player.
      * @param cards the cards the player wants to play
      * @throws IllegalStateException if it is not the player's turn,
      * if the game is finished, or if the player still has cards in hand.
      * @throws IllegalArgumentException if the move is invalid or illegal.
      */
     public void playCardFromFaceUp(
-        final int playerIndex,
+        final long userId,
         final List<PlayingCard> cards
     ) {
         if (isGameFinished()) {
@@ -134,6 +191,10 @@ public final class Game {
                 "Can't play card when game is finished"
             );
         }
+        if (!users.contains(userId)) {
+            throw new IllegalStateException("Invalid user ID");
+        }
+        int playerIndex = users.indexOf(userId);
         if (playerIndex != currentTurn) {
             throw new IllegalStateException("It is not this player's turn");
         }
@@ -151,7 +212,7 @@ public final class Game {
 
     /**
      * Plays the card from the face down cards of the given player.
-     * @param playerIndex the index of the player.
+     * @param userId ID of the player.
      * @param cardIndex the index of the card.
      * @throws IllegalStateException if it is not the player's turn,
      * if the game is finished, or if the player still has cards in hand
@@ -159,7 +220,7 @@ public final class Game {
      * @throws IllegalArgumentException if the move is invalid or illegal.
      */
     public void playCardFromFaceDown(
-        final int playerIndex,
+        final long userId,
         final int cardIndex
     ) {
         if (isGameFinished()) {
@@ -167,6 +228,10 @@ public final class Game {
                 "Can't play card when game is finished"
             );
         }
+        if (!users.contains(userId)) {
+            throw new IllegalStateException("Invalid user ID");
+        }
+        int playerIndex = users.indexOf(userId);
         if (playerIndex != currentTurn) {
             throw new IllegalStateException("It is not this player's turn");
         }
@@ -196,16 +261,20 @@ public final class Game {
 
     /**
      * Draws the entire play pile into the given player's hand.
-     * @param playerIndex the index of the player.
+     * @param userId ID of the player.
      * @throws IllegalStateException if it is not the player's turn,
      * if the game is finished, or the play pile is empty.
      */
-    public void drawPlayPile(final int playerIndex) {
+    public void drawPlayPile(final long userId) {
         if (isGameFinished()) {
             throw new IllegalStateException(
                 "Can't play card when game is finished"
             );
         }
+        if (!users.contains(userId)) {
+            throw new IllegalStateException("Invalid user ID");
+        }
+        int playerIndex = users.indexOf(userId);
         if (playerIndex != currentTurn) {
             throw new IllegalStateException("It is not this player's turn");
         }
@@ -223,23 +292,31 @@ public final class Game {
 
     /**
      * Returns the state of the game from the perspective of the give player.
-     * @param playerIndex index of the player
+     * @param userId ID of the player.
      * @return the current state of the game.
-     * @throws IllegalArgumentException if the player index is invalid.
+     * @throws IllegalArgumentException if the player ID is invalid.
      */
-    public UserGameState getUserGameState(final int playerIndex) {
-        if (playerIndex < 0 || playerIndex >= numPlayers) {
-            throw new IllegalArgumentException("Invalid player index");
+    public UserGameState getUserGameState(final long userId) {
+        if (!users.contains(userId)) {
+            throw new IllegalStateException("Invalid user ID");
         }
+        int playerIndex = users.indexOf(userId);
 
-        List<Integer> playerFaceDownNum = new ArrayList<>();
-        for (List<PlayingCard> faceDown : playerFaceDownCards) {
-            playerFaceDownNum.add(faceDown.size());
-        }
+        List<Long> turnOrder = new ArrayList<>();
+        List<Integer> relativeFaceDownNum = new ArrayList<>();
+        List<Integer> relativeHandSizes = new ArrayList<>();
+        List<List<PlayingCard>> relativeFaceUpCards = new ArrayList<>();
 
-        List<Integer> handSizes = new ArrayList<>();
-        for (List<PlayingCard> hand : playerHands) {
-            handSizes.add(hand.size());
+        for (int i = 0; i < numPlayers; i++) {
+            int currentIndex = (playerIndex + i) % numPlayers;
+
+            turnOrder.add(users.get(currentIndex));
+            relativeFaceDownNum
+                .add(playerFaceDownCards.get(currentIndex).size());
+            relativeHandSizes
+                .add(playerHands.get(currentIndex).size());
+            relativeFaceUpCards
+                .add(playerFaceUpCards.get(currentIndex));
         }
 
         PlayingCard playPileTop = null;
@@ -249,12 +326,13 @@ public final class Game {
 
         return new UserGameState(
             currentTurn,
+            turnOrder,
             drawPile.size(),
             playPile.size(),
             playPileTop,
-            playerFaceDownNum,
-            playerFaceUpCards,
-            handSizes,
+            relativeFaceDownNum,
+            relativeFaceUpCards,
+            relativeHandSizes,
             playerHands.get(playerIndex)
         );
     }
@@ -352,7 +430,7 @@ public final class Game {
         }
 
         if (drawCards) {
-            drawPlayPile(playerIndex);
+            drawPlayPile(users.get(playerIndex));
             return;
         }
 

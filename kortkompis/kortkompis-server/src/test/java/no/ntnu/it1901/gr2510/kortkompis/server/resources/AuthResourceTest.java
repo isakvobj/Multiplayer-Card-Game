@@ -7,7 +7,7 @@ import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.core.Response;
-import no.ntnu.it1901.gr2510.kortkompis.models.AuthRegisterRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.auth.AuthRegisterRequest;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.UserEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.TokenService;

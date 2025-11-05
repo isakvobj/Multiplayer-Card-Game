@@ -13,7 +13,9 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
-import no.ntnu.it1901.gr2510.kortkompis.models.GameLobby;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.GameLobby;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.MoveRequest;
+import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 import no.ntnu.it1901.gr2510.kortkompis.server.persistence.entities.GameLobbyEntity;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.AuthService;
 import no.ntnu.it1901.gr2510.kortkompis.server.services.GameLobbyService;
@@ -118,7 +120,7 @@ public final class LobbyResource {
     @RolesAllowed(AuthService.ROLE_USER)
     @Transactional
     @NonBlocking
-    @APIResponse(responseCode = "200", description = "Lobby recieved")
+    @APIResponse(responseCode = "200", description = "Lobby received")
     @APIResponse(responseCode = "400", description = "User is not in a lobby")
     public Uni<GameLobby> currentLobby(
         final @Context SecurityContext securityContext) {
@@ -147,5 +149,74 @@ public final class LobbyResource {
         final @Context SecurityContext securityContext) {
         return this.authService.getUser(securityContext).onItem()
             .transformToUni(user -> this.gameLobbyService.leaveLobby(user));
+    }
+
+    /**
+     * Start the game in the lobby of the user.
+     * User must be owner of the lobby.
+     *
+     * @param securityContext the security context of the current request,
+     *                        containing authentication information of the user
+     * @return a {@link Uni} representing the completion of the start operation
+     */
+    @POST
+    @Path("/current/start")
+    @RolesAllowed(AuthService.ROLE_USER)
+    @Transactional
+    @NonBlocking
+    @APIResponse(responseCode = "200", description = "Game started")
+    @APIResponse(responseCode = "400",
+        description = "Unable to start the game")
+    public Uni<Void> startGame(
+        final @Context SecurityContext securityContext) {
+        return this.authService.getUser(securityContext).onItem()
+            .transformToUni(user -> this.gameLobbyService.startGame(user));
+    }
+
+    /**
+     * Get the current game state in the perspective of the authenticated user.
+     *
+     * @param securityContext the security context of the current request,
+     *                        containing authentication information of the user
+     * @return a {@link Uni} of the current {@link UserGameState}
+     */
+    @GET
+    @Path("/current/game")
+    @RolesAllowed(AuthService.ROLE_USER)
+    @Transactional
+    @NonBlocking
+    @APIResponse(responseCode = "200", description = "State received")
+    @APIResponse(responseCode = "400", description = "Unable to receive state")
+    public Uni<UserGameState> getUserGameState(
+        final @Context SecurityContext securityContext) {
+        return this.authService.getUser(securityContext).onItem()
+            .transformToUni(
+                user -> this.gameLobbyService.getUserGameState(user));
+    }
+
+    /**
+     * Play a move in the game of the authenticated user.
+     *
+     * @param securityContext the security context of the current request,
+     *                        containing authentication information of the user
+     * @param move the move to play
+     * @return a {@link Uni} of the current {@link UserGameState}
+     */
+    @POST
+    @Path("/current/game")
+    @RolesAllowed(AuthService.ROLE_USER)
+    @Transactional
+    @NonBlocking
+    @APIResponse(responseCode = "200", description = "State received")
+    @APIResponse(responseCode = "400", description = "Unable to receive state")
+    public Uni<UserGameState> playMove(
+        final @Context SecurityContext securityContext,
+        final MoveRequest move) {
+        return this.authService.getUser(securityContext).onItem()
+            .transformToUni(
+                user -> this.gameLobbyService
+                    .playMove(user, move)
+                    .replaceWith(user))
+            .chain(user -> this.gameLobbyService.getUserGameState(user));
     }
 }
