@@ -23,7 +23,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})
 public final class GameLobbyViewControllerTest extends ApplicationTest {
@@ -58,11 +57,6 @@ public final class GameLobbyViewControllerTest extends ApplicationTest {
      */
     @Override
     public void start(final Stage stage) throws IOException {
-        // Create test user
-        UserData testUser = new UserData("testuser", "Test User");
-        // Create test gameID
-        String testGameID = "123";
-
         // Load test FXML
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("GameLobbyViewTest.fxml"));
@@ -78,7 +72,6 @@ public final class GameLobbyViewControllerTest extends ApplicationTest {
 
         // Initialize controller after UI is loaded.
         WaitForAsyncUtils.waitForFxEvents();
-        controller.setFields(testUser, testGameID);
 
         // Fetch referances for controller.
         memberList = (ListView<String>) scene.lookup("#memberList");

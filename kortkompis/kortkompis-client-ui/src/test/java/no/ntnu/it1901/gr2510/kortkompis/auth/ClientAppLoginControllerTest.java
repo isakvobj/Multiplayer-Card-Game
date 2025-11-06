@@ -1,24 +1,26 @@
 package no.ntnu.it1901.gr2510.kortkompis.auth;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.testfx.api.FxAssert.verifyThat;
-import static org.testfx.matcher.control.LabeledMatchers.hasText;
-
 import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.testfx.api.FxAssert.verifyThat;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.matcher.base.WindowMatchers;
+import static org.testfx.matcher.control.LabeledMatchers.hasText;
 import org.testfx.util.WaitForAsyncUtils;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
+import no.ntnu.it1901.gr2510.kortkompis.ProblemResponseException;
+import no.ntnu.it1901.gr2510.kortkompis.models.ProblemResponse;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})
 public final class ClientAppLoginControllerTest extends ApplicationTest {
@@ -32,24 +34,37 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
     }
 
     /**
+     * Object behaving like ClientHandler but not connected to server.
+     */
+    private ClientHandler mockNewHandler;
+
+    /**
      * Initializes the JavaFX stage for testing.
      */
+
     @Override
-    public void start(final Stage stage) throws IOException {
-        LoginHandler mockHandler = mock(LoginHandler.class);
+    public void start(final Stage stage)
+        throws IOException, ProblemResponseException {
 
-        when(mockHandler.login("per", "whatever"))
-            .thenThrow(new IllegalArgumentException("Invalid username"));
+        mockNewHandler = mock(ClientHandler.class);
 
-        when(mockHandler.login("Isak", "1234"))
-            .thenThrow(new IllegalArgumentException("Invalid username"
-                + " or password"));
-        when(mockHandler.login("Isak", "1111"))
-            .thenReturn(new UserData("Isak", "1111"));
+        ProblemResponse response = new ProblemResponse(
+            "about:blank",
+            400,
+            "Bad request",
+            "Invalid username or password"
+        );
+        doThrow(new ProblemResponseException(response))
+            .when(mockNewHandler).login("per", "whatever");
+
+        doNothing().when(mockNewHandler).login("Isak", "1111");
+
+        ClientAppLoginController controller
+            = new ClientAppLoginController(mockNewHandler);
 
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("ClientAppLoginTest.fxml"));
-        loader.setController(new ClientAppLoginController(mockHandler));
+        loader.setController(controller);
         Scene scene = new Scene(loader.load());
         stage.setTitle("Login");
         stage.setScene(scene);
@@ -58,25 +73,13 @@ public final class ClientAppLoginControllerTest extends ApplicationTest {
     }
 
     /**
-     * Tests that attempting to login with a non-existent username
+     * Tests that attempting to login with an error
      * shows the correct error message.
      */
     @Test
-    void testLoginButtonOnNonExistantUser() {
+    void testLoginButtonOnError() {
         clickOn("#usernameField").write("per");
         clickOn("#passwordField").write("whatever");
-        clickOn("#loginButton");
-        verifyThat("#errorText", hasText("Invalid username"));
-    }
-
-    /**
-     * Tests that attempting to login with an incorrect password
-     * shows the correct error message.
-     */
-    @Test
-    void testLoginButtonOnIncorrectPassword() {
-        clickOn("#usernameField").write("Isak");
-        clickOn("#passwordField").write("1234");
         clickOn("#loginButton");
         verifyThat("#errorText", hasText("Invalid username or password"));
     }

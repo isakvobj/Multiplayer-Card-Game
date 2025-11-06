@@ -2,6 +2,7 @@ package no.ntnu.it1901.gr2510.kortkompis;
 
 import java.io.IOException;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -11,15 +12,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.lobby.LobbyViewController;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 public final class ClientAppMainController {
 
     /**
-     * The logged in user.
+     * The client handler used to do API calls.
      */
-    private UserData user;
+    private final ClientHandler clientHandler;
 
     /**
      * <code>FXML</code> label where the welcome message to the user is written.
@@ -44,16 +43,31 @@ public final class ClientAppMainController {
     @FXML private Button lobbyButton;
 
     /**
-     * Updates info about the logged in user.
-     * Sets the welcome message and the username shown based on
-     * the logged in user.
-     * @param user the <code>UserData</code> of the logged in user
-     * @see UserData
+     * Construct a ClientAppMainController using the
+     * ClientHandler from ClientAppContext.
      */
-    public void setUser(final UserData user) {
-        this.user = user;
-        welcomeMessage.setText("Welcome " + this.user.getUsername() + "!");
-        loggedInAs.setText("Logged in as " + this.user.getUsername());
+    public ClientAppMainController() {
+        this(ClientAppContext.getInstance().getClientHandler());
+    }
+
+    /**
+     * Construct a ClientAppMainController with the given client handler.
+     * @param clientHandler the client handler
+     */
+    @SuppressFBWarnings({"EI_EXPOSE_REP"}) // This is intentional
+    public ClientAppMainController(final ClientHandler clientHandler) {
+        this.clientHandler = clientHandler;
+    }
+
+    /**
+     * Sets the welcome message and the username shown based on
+     * the username.
+     */
+    @FXML
+    private void initialize() {
+        String username = clientHandler.getUsername();
+        welcomeMessage.setText("Welcome " + username + "!");
+        loggedInAs.setText("Logged in as " + username);
     }
 
     /**
@@ -91,8 +105,6 @@ public final class ClientAppMainController {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("lobby/LobbyView.fxml"));
         Parent root = loader.load();
-        LobbyViewController controller = loader.getController();
-        controller.setUser(user);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Active lobbies");

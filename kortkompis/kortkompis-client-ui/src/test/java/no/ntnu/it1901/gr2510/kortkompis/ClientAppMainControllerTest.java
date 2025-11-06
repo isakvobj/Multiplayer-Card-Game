@@ -1,5 +1,7 @@
 package no.ntnu.it1901.gr2510.kortkompis;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.control.LabeledMatchers.hasText;
 
@@ -12,25 +14,14 @@ import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.ApplicationTest;
 import org.testfx.matcher.base.NodeMatchers;
 import org.testfx.matcher.base.WindowMatchers;
-import org.testfx.matcher.control.LabeledMatchers;
-import org.testfx.util.WaitForAsyncUtils;
 
-import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})
 public final class ClientAppMainControllerTest extends ApplicationTest {
-
-    /**
-     * The controller used by and tested by
-     * this application test.
-     */
-    private ClientAppMainController controller;
-
 
     static {
         System.setProperty("testfx.robot", "glass");
@@ -46,11 +37,16 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
      * Initializes the JavaFX stage for testing.
      */
     @Override
-    public void start(final Stage stage) throws IOException {
+    public void start(final Stage stage)
+        throws IOException, NoSuchFieldException, IllegalAccessException {
+
+        ClientHandler handler = mock(ClientHandler.class);
+        when(handler.getUsername()).thenReturn("Isak");
+
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("ClientAppMainTest.fxml"));
+        loader.setController(new ClientAppMainController(handler));
         Parent root = loader.load();
-        controller = loader.getController();
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Kortkompis");
@@ -65,9 +61,6 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
      */
     @Test
     void testSignInMessage() {
-        Platform.runLater(
-            () -> controller.setUser(new UserData("Isak", "1234")));
-        WaitForAsyncUtils.waitForFxEvents();
         verifyThat("#loggedInAs", hasText("Logged in as Isak"));
         verifyThat("#welcomeMessage", hasText("Welcome Isak!"));
     }
@@ -82,6 +75,12 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
         verifyThat(window("Login"), WindowMatchers.isShowing());
     }
 
+    @Test
+    void testGoToLobbies() {
+        clickOn("#lobbyButton");
+        verifyThat(window("Active lobbies"), WindowMatchers.isShowing());
+    }
+
     /**
      * Tests that all UI components are initialized correctly.
      */
@@ -89,14 +88,16 @@ public final class ClientAppMainControllerTest extends ApplicationTest {
     void testUIInitialized() {
         verifyThat("#loggedInAs", NodeMatchers.isNotNull());
         verifyThat("#loggedInAs", NodeMatchers.isVisible());
-        verifyThat("#loggedInAs", LabeledMatchers.hasText(""));
 
         verifyThat("#welcomeMessage", NodeMatchers.isNotNull());
         verifyThat("#welcomeMessage", NodeMatchers.isVisible());
-        verifyThat("#welcomeMessage", LabeledMatchers.hasText(""));
 
         verifyThat("#logOut", NodeMatchers.isNotNull());
         verifyThat("#logOut", NodeMatchers.isVisible());
         verifyThat("#logOut", NodeMatchers.isEnabled());
+
+        verifyThat("#lobbyButton", NodeMatchers.isNotNull());
+        verifyThat("#lobbyButton", NodeMatchers.isVisible());
+        verifyThat("#lobbyButton", NodeMatchers.isEnabled());
     }
 }

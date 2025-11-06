@@ -29,7 +29,6 @@ import no.ntnu.it1901.gr2510.kortkompis.cards.CardImageLoader;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 
 /**
@@ -38,12 +37,6 @@ import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
  * including player areas, draw and play piles, and card selections.
  */
 public final class ClientGameController {
-    /** The logged in user. */
-    private UserData user;
-
-    /** The ID of the game. */
-    private String gameID;
-
     /** Rotation value for left-oriented player areas. */
     private static final int ROTATION_TO_LEFT = 90;
 
@@ -288,21 +281,6 @@ public final class ClientGameController {
                     setupHandCards(handPane, handCards,
                         rotation)
             );
-        }
-    }
-
-    /**
-     * Initializes the fields of the game controller.
-     *
-     * @param user the {@link UserData} of the logged in user
-     * @param gameID the {@link String} containing the gameID of the game
-     */
-    public void setFields(final UserData user, final String gameID) {
-        this.user = user;
-        if (gameID == null) {
-            this.gameID = "123";
-        } else {
-            this.gameID = gameID;
         }
     }
 
@@ -673,17 +651,16 @@ public final class ClientGameController {
      */
     private void handlePlayPileClick() {
         if (!selectedHandIndices.isEmpty()) {
-            System.out.println(user.getUsername() + " played hand card(s): "
-                + selectedHandIndices + " in game: " + gameID);
+            System.out.println("played hand card(s): "
+                + selectedHandIndices);
         } else if (!selectedFaceUpIndices.isEmpty()) {
-            System.out.println(user.getUsername() + " played face up card(s): "
-                + selectedFaceUpIndices + " in game: " + gameID);
+            System.out.println("played face up card(s): "
+                + selectedFaceUpIndices);
         } else if (selectedFaceDownIndex != null) {
-            System.out.println(user.getUsername() + " played face down card: "
-                + selectedFaceDownIndex + " in game: " + gameID);
+            System.out.println("played face down card: "
+                + selectedFaceDownIndex);
         } else {
-            System.out.println(user.getUsername()
-                + " drawed entire play pile in game: " + gameID);
+            System.out.println("drawed entire play pile");
         }
 
     }

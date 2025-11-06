@@ -1,7 +1,10 @@
 package no.ntnu.it1901.gr2510.kortkompis.auth;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -13,9 +16,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import no.ntnu.it1901.gr2510.kortkompis.AppExecutor;
 import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
-import no.ntnu.it1901.gr2510.kortkompis.ClientAppMainController;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
+import no.ntnu.it1901.gr2510.kortkompis.ProblemResponseException;
 
 
 public class ClientAppLoginController {
@@ -52,28 +56,29 @@ public class ClientAppLoginController {
     private Hyperlink registerLink;
 
     /**
-     * The login handler the controller uses.
+     * The client handler the controller uses.
      */
-    private LoginHandler handler;
+    private ClientHandler handler;
 
 
     /**
-     * An empty constructor that initializes the login handler of the
+     * An empty constructor that initializes the client handler of the
      * controller to the login controller of the current context.
      */
     public ClientAppLoginController() {
-        handler = ClientAppContext.getInstance().getLoginHandler();
+        handler = ClientAppContext.getInstance().getClientHandler();
     }
 
     /**
-     * An constructor that initializes the login handler of the
-     * controller to the given login handler.
-     * @param loginHandler the <code>LoginHandler</code> the
+     * An constructor that initializes the client handler of the
+     * controller to the given client handler.
+     * @param clientHandler the <code>ClientHandler</code> the
      * controller should use for its methods
-     * @see LoginHandler
+     * @see ClientHandler
      */
-    public ClientAppLoginController(final LoginHandler loginHandler) {
-        handler = loginHandler;
+    @SuppressFBWarnings({"EI_EXPOSE_REP"}) // This is intentional
+    public ClientAppLoginController(final ClientHandler clientHandler) {
+        this.handler = clientHandler;
     }
 
     /**
@@ -84,31 +89,41 @@ public class ClientAppLoginController {
      * @param event the <code>ActionEvent</code> relating to the
      * button interaction
      * @throws IOException if an error occurs when getting user data
-     * from the <code>LoginHandler</code>
+     * from the <code>ClientHandler</code>
      * object of the current context or when loading the fxml file of
      * the main scene
-     * @see LoginHandler
+     * @see ClientHandler
      */
     @FXML
-    private void handleLogin(final ActionEvent event) throws IOException {
-        try {
-            UserData user = handler.login(
-                usernameField.getText(), passwordField.getText());
-            Stage stage = (Stage) loginButton.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("../ClientAppMain.fxml"));
-            Parent root = loader.load();
-            ClientAppMainController controller = loader.getController();
-            controller.setUser(user);
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.setTitle("Kortkompis");
-            stage.sizeToScene();
-            stage.show();
-            stage.centerOnScreen();
-        } catch (IllegalArgumentException e) {
-            errorText.setText(e.getMessage());
-        }
+    private void handleLogin(final ActionEvent event) {
+        final String username = usernameField.getText();
+        final String password = passwordField.getText();
+
+        loginButton.setDisable(true);
+        errorText.setText("");
+
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                handler.login(username, password);
+            } catch (IOException | ProblemResponseException ex) {
+                Platform.runLater(() -> errorText.setText(ex.getMessage()));
+                return false;
+            }
+            return true;
+        }, AppExecutor.IO).thenAccept(success -> {
+            if (success) {
+                Platform.runLater(() -> {
+                    try {
+                        switchToMainPage();
+                    } catch (IOException ex) {
+                        Platform.runLater(
+                            () -> errorText.setText(ex.getMessage()));
+                    }
+                });
+            }
+        }).whenComplete((ok, ex) -> {
+            Platform.runLater(() -> loginButton.setDisable(false));
+        });
     }
 
     /**
@@ -128,6 +143,19 @@ public class ClientAppLoginController {
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Register new user");
+        stage.sizeToScene();
+        stage.show();
+        stage.centerOnScreen();
+    }
+
+    private void switchToMainPage() throws IOException {
+        Stage stage = (Stage) loginButton.getScene().getWindow();
+        FXMLLoader loader = new FXMLLoader(
+            getClass().getResource("../ClientAppMain.fxml"));
+        Parent root = loader.load();
+        Scene scene = new Scene(root);
+        stage.setScene(scene);
+        stage.setTitle("Kortkompis");
         stage.sizeToScene();
         stage.show();
         stage.centerOnScreen();

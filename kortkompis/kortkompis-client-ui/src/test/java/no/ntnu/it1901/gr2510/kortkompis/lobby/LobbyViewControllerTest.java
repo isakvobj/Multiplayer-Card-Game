@@ -22,7 +22,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})
 public final class LobbyViewControllerTest extends ApplicationTest {
@@ -66,9 +65,6 @@ public final class LobbyViewControllerTest extends ApplicationTest {
      */
     @Override
     public void start(final Stage stage) throws IOException {
-        // Create test user
-        UserData testUser = new UserData("testuser", "Test User");
-
         // Load test FXML
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("LobbyViewTest.fxml"));
@@ -84,7 +80,6 @@ public final class LobbyViewControllerTest extends ApplicationTest {
 
         // Initialize controller after UI is loaded.
         WaitForAsyncUtils.waitForFxEvents();
-        controller.setUser(testUser);
 
         // Fetch referances for controller.
         lobbyList = (ListView<String>) scene.lookup("#lobbyList");

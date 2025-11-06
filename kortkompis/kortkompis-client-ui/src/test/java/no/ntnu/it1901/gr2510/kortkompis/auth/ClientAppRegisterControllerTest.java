@@ -1,5 +1,7 @@
 package no.ntnu.it1901.gr2510.kortkompis.auth;
 
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.control.LabeledMatchers.hasText;
@@ -17,7 +19,9 @@ import org.testfx.util.WaitForAsyncUtils;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
+import no.ntnu.it1901.gr2510.kortkompis.ProblemResponseException;
+import no.ntnu.it1901.gr2510.kortkompis.models.ProblemResponse;
 
 @ExtendWith({MockitoExtension.class, ApplicationExtension.class})
 public final class ClientAppRegisterControllerTest extends ApplicationTest {
@@ -34,12 +38,25 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
      * Initializes the JavaFX stage for testing.
      */
     @Override
-    public void start(final Stage stage) throws IOException {
-        LoginHandler handler = new LoginHandler(mock(UserRepository.class));
+    public void start(final Stage stage)
+        throws IOException, ProblemResponseException {
+
+        ClientHandler mockHandler = mock(ClientHandler.class);
+
+        ProblemResponse response = new ProblemResponse(
+            "about:blank",
+            400,
+            "Bad request",
+            "Invalid password"
+        );
+        doThrow(new ProblemResponseException(response))
+            .when(mockHandler).register("Isak", "", "");
+
+        doNothing().when(mockHandler).register("Isak", "1234", "1234");
 
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("ClientAppRegisterTest.fxml"));
-        loader.setController(new ClientAppRegisterController(handler));
+        loader.setController(new ClientAppRegisterController(mockHandler));
         Scene scene = new Scene(loader.load());
         stage.setTitle("Login");
         stage.setScene(scene);
@@ -48,40 +65,15 @@ public final class ClientAppRegisterControllerTest extends ApplicationTest {
     }
 
     /**
-     * Tests that entering an invalid username shows the correct error message.
+     * Tests that registering with an error shows the correct error message.
      */
     @Test
     void testRegisterButtonOnInvalidUsername() {
-        clickOn("#usernameField").write("_!");
-        clickOn("#passwordField").write("whatever");
-        clickOn("#confirmPasswordField").write("whatever");
-        clickOn("#registerUserButton");
-        verifyThat("#errorText", hasText("Invalid username. Valid "
-                + "symbols in username: [0-9, a-z, A-Z, _]"));
-    }
-
-    /**
-     * Tests that entering an invalid password shows the correct error message.
-     */
-    @Test
-    void testRegisterButtonOnInvalidPassword() {
         clickOn("#usernameField").write("Isak");
         clickOn("#passwordField").write("");
         clickOn("#confirmPasswordField").write("");
         clickOn("#registerUserButton");
         verifyThat("#errorText", hasText("Invalid password"));
-    }
-
-    /**
-     * Tests that entering unequal passwords shows the correct error message.
-     */
-    @Test
-    void testRegisterButtonOnUnequalPasswords() {
-        clickOn("#usernameField").write("Isak");
-        clickOn("#passwordField").write("1234");
-        clickOn("#confirmPasswordField").write("123");
-        clickOn("#registerUserButton");
-        verifyThat("#errorText", hasText("Passwords are not equal"));
     }
 
     /**

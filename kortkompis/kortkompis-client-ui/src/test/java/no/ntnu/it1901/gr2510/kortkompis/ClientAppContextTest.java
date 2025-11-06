@@ -16,11 +16,11 @@ public class ClientAppContextTest {
     }
 
     /**
-     * Tests that {@link ClientAppContext#getLoginHandler()} returns
-     * a non-null {@link no.ntnu.it1901.gr2510.kortkompis.auth.LoginHandler}.
+     * Tests that {@link ClientAppContext#getClientHandler()} returns
+     * a non-null {@link no.ntnu.it1901.gr2510.kortkompis.ClientHandler}.
      */
     @Test
-    void testGetLoginHandler() {
-        assertNotNull(ClientAppContext.getInstance().getLoginHandler());
+    void testGetClientHandler() {
+        assertNotNull(ClientAppContext.getInstance().getClientHandler());
     }
 }

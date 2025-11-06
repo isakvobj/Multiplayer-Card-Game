@@ -11,7 +11,6 @@ import javafx.stage.Stage;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.PlayingCard;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.Rank;
 import no.ntnu.it1901.gr2510.kortkompis.models.card.Suit;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
 import no.ntnu.it1901.gr2510.kortkompis.models.lobby.UserGameState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -90,8 +89,6 @@ public final class ClientGameControllerTest extends ApplicationTest {
         stage.setScene(scene);
         stage.show();
         WaitForAsyncUtils.waitForFxEvents();
-
-        controller.setFields(new UserData("testUser", null), "testGame");
     }
 
     @Test

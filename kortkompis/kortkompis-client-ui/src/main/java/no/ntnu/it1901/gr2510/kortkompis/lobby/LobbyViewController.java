@@ -2,7 +2,7 @@ package no.ntnu.it1901.gr2510.kortkompis.lobby;
 
 import java.io.IOException;
 
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -12,17 +12,18 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.ClientAppMainController;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
+import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
 
 /**
  * Controller class for the lobby view.
  */
 public class LobbyViewController {
+
     /**
-     * The logged in user.
+     * The client handler used to do API calls.
      */
-    private UserData user;
+    private final ClientHandler clientHandler;
 
     /**
      * ListView component that displays the available game lobbies.
@@ -48,12 +49,27 @@ public class LobbyViewController {
     @FXML private Button backButton;
 
     /**
-     * Initializes the user of the lobby view controller.
-     * @param user the <code>UserData</code> of the logged in user
+     * Construct a ClientAppMainController using the
+     * ClientHandler from ClientAppContext.
      */
-    public void setUser(final UserData user) {
-        this.user = user;
+    public LobbyViewController() {
+        this(ClientAppContext.getInstance().getClientHandler());
+    }
 
+    /**
+     * Construct a ClientAppMainController with the given client handler.
+     * @param clientHandler the client handler
+     */
+    @SuppressFBWarnings({"EI_EXPOSE_REP"}) // This is intentional
+    public LobbyViewController(final ClientHandler clientHandler) {
+        this.clientHandler = clientHandler;
+    }
+
+    /**
+     * Initializes the user of the lobby view controller.
+     */
+    @FXML
+    private void initialize() {
         // Fake data intil videre.
         lobbyList.setItems(FXCollections.observableArrayList(
                 "Lobby #1 - 2/4 players",
@@ -70,23 +86,17 @@ public class LobbyViewController {
 
     /**
      * Switches scene to the game lobby scene of the lobby.
-     * @param user the user that is joining or creating the lobby
-     * @param lobbyID the lobby ID of the lobby
      * @throws IOException if an error occurs when loading the fxml file
      * of the game lobby scene
      */
-    private void goToGameView(final UserData user,
-            final String lobbyID)
-    throws IOException {
+    private void goToGameView() throws IOException {
         Stage stage = (Stage) joinGameButton.getScene().getWindow();
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("GameLobbyView.fxml"));
         Parent root = loader.load();
-        GameLobbyViewController controller = loader.getController();
-        controller.setFields(user, lobbyID);
         Scene scene = new Scene(root);
         stage.setScene(scene);
-        stage.setTitle("Game " + lobbyID);
+        stage.setTitle("Game");
         stage.sizeToScene();
         stage.show();
         stage.centerOnScreen();
@@ -101,7 +111,8 @@ public class LobbyViewController {
      */
     @FXML
     private void createNewLobby(final ActionEvent e) throws IOException {
-        goToGameView(user, null);
+        clientHandler.joinLobby(0);
+        goToGameView();
     }
 
     /**
@@ -116,7 +127,8 @@ public class LobbyViewController {
         String selectedLobby = lobbyList.getSelectionModel().getSelectedItem();
 
         if (selectedLobby != null) {
-            goToGameView(user, selectedLobby);
+            clientHandler.joinLobby(0);
+            goToGameView();
         } else {
             System.out.println("No lobby selected!");
         }
@@ -132,8 +144,6 @@ public class LobbyViewController {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("../ClientAppMain.fxml"));
         Parent root = loader.load();
-        ClientAppMainController controller = loader.getController();
-        controller.setUser(user);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Kortkompis");

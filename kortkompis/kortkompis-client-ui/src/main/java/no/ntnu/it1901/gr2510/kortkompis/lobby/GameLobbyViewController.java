@@ -3,7 +3,9 @@ package no.ntnu.it1901.gr2510.kortkompis.lobby;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -14,29 +16,15 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
-import no.ntnu.it1901.gr2510.kortkompis.game.ClientGameController;
-import no.ntnu.it1901.gr2510.kortkompis.models.UserData;
+import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
 
 public final class GameLobbyViewController {
-    /**
-     * The logged in user.
-     */
-    private UserData user;
 
     /**
-     * The ID of the game.
+     * The client handler used to do API calls.
      */
-    private String gameID;
-
-    /**
-     * The host of the game.
-     */
-    private UserData host;
-
-    /**
-     * The users participating in the current game.
-     */
-    private ArrayList<UserData> members;
+    private final ClientHandler clientHandler;
 
     /**
      * A ListView of the members of the game.
@@ -57,37 +45,44 @@ public final class GameLobbyViewController {
     private Hyperlink leaveLink;
 
     /**
-     * Initializes the fields of the game lobby controller.
-     * @param user the <code>UserData</code> of the logged in user
-     * @param gameID the <code>String</code> containing the gameID of the game
+     * Construct a ClientAppMainController using the
+     * ClientHandler from ClientAppContext.
      */
-    public void setFields(final UserData user, final String gameID) {
-        this.user = user;
-        if (gameID == null) {
-            //  Create new game/Generate new ID
-            //  Temporary:
-            this.gameID = "123";
-        } else {
-            this.gameID = gameID;
-        }
-        host = user;  //Request from the Rest API.
-            //Temporarily set to user.
-        members = new ArrayList<>(Arrays.asList(user));
-            //Request from the Rest API
+    public GameLobbyViewController() {
+        this(ClientAppContext.getInstance().getClientHandler());
+    }
 
-        fillMemberList();
-        if (user.equals(host)) {
-            startGameButton.setDisable(false);
-        }
+    /**
+     * Construct a ClientAppMainController with the given client handler.
+     * @param clientHandler the client handler
+     */
+    @SuppressFBWarnings({"EI_EXPOSE_REP"}) // This is intentional
+    public GameLobbyViewController(final ClientHandler clientHandler) {
+        this.clientHandler = clientHandler;
+    }
+
+    /**
+     * Initializes the fields of the game lobby controller.
+     */
+    public void initialize() {
+        String username = clientHandler.getUsername();
+
+        // todo: request from API
+        String host = username;
+        List<String> members = new ArrayList<>(Arrays.asList(host));
+
+        fillMemberList(host, members);
+        // todo: check if username == host
+        startGameButton.setDisable(false);
     }
 
     /**
      * Fills the memberList with the members' usernames.
+     * @param host the host of the lobby
+     * @param members list of the members of the lobby
      */
-    private void fillMemberList() {
-        memberList.setItems(FXCollections.observableArrayList(
-            members.stream().map(m -> m.getUsername()).toList()
-        ));
+    private void fillMemberList(final String host, final List<String> members) {
+        memberList.setItems(FXCollections.observableArrayList(members));
     }
 
     /**
@@ -103,8 +98,6 @@ public final class GameLobbyViewController {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("../game/ClientGame.fxml"));
         Parent root = loader.load();
-        ClientGameController controller = loader.getController();
-        controller.setFields(user, gameID);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Shithead");
@@ -123,8 +116,6 @@ public final class GameLobbyViewController {
         FXMLLoader loader = new FXMLLoader(
             getClass().getResource("LobbyView.fxml"));
         Parent root = loader.load();
-        LobbyViewController controller = loader.getController();
-        controller.setUser(user);
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("Active lobbies");

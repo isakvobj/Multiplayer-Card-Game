@@ -1,10 +1,6 @@
 package no.ntnu.it1901.gr2510.kortkompis;
 
-import no.ntnu.it1901.gr2510.kortkompis.auth.LoginHandler;
-import no.ntnu.it1901.gr2510.kortkompis.repository.UserRepository;
-import no.ntnu.it1901.kortkompis.repository.FileUserRepository;
-
-import java.io.IOException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 public final class ClientAppContext {
 
@@ -14,32 +10,26 @@ public final class ClientAppContext {
     private static final ClientAppContext INSTANCE = new ClientAppContext();
 
     /**
-     * The login handler of the app context.
+     * The client handler of the app context.
      */
-    private final LoginHandler loginHandler;
+    private final ClientHandler clientHandler;
 
     /**
      * Constructor for the <code>ClientAppContext</code> class.
-     * Sets the <code>LoginHandler</code> of the app.
-     * @see LoginHandler
+     * Sets the <code>ClientHandler</code> of the app.
+     * @see ClientHandler
      */
     private ClientAppContext() {
-        UserRepository userRepository;
-        try {
-            userRepository = new FileUserRepository("user_data.json");
-        } catch (IOException e) {
-            throw new RuntimeException(
-                "Unable to instantiate client app context", e);
-        }
-        this.loginHandler = new LoginHandler(userRepository);
+        this.clientHandler = new ClientHandler();
     }
 
     /**
-     * Get function for login handler of the current context.
+     * Get function for client handler of the current context.
      * @return the login handler
      */
-    public LoginHandler getLoginHandler() {
-        return loginHandler;
+    @SuppressFBWarnings({"EI_EXPOSE_REP"})
+    public ClientHandler getClientHandler() {
+        return this.clientHandler;
     }
 
     /**

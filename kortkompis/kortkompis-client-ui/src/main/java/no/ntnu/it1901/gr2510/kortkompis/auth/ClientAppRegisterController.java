@@ -1,7 +1,10 @@
 package no.ntnu.it1901.gr2510.kortkompis.auth;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -12,7 +15,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import no.ntnu.it1901.gr2510.kortkompis.AppExecutor;
 import no.ntnu.it1901.gr2510.kortkompis.ClientAppContext;
+import no.ntnu.it1901.gr2510.kortkompis.ClientHandler;
+import no.ntnu.it1901.gr2510.kortkompis.ProblemResponseException;
 
 
 public class ClientAppRegisterController {
@@ -49,27 +55,28 @@ public class ClientAppRegisterController {
     @FXML private Button backButton;
 
     /**
-     * The login handler the controller uses.
+     * The client handler the controller uses.
      */
-    private LoginHandler handler;
+    private final ClientHandler handler;
 
     /**
-     * An empty constructor that initializes the login handler of the
+     * An empty constructor that initializes the client handler of the
      * controller to the login controller of the current context.
      */
     public ClientAppRegisterController() {
-        handler = ClientAppContext.getInstance().getLoginHandler();
+        handler = ClientAppContext.getInstance().getClientHandler();
     }
 
     /**
-     * An constructor that initializes the login handler of the
-     * controller to the given login handler.
-     * @param loginHandler the <code>LoginHandler</code> the
+     * An constructor that initializes the client handler of the
+     * controller to the given client handler.
+     * @param clientHandler the <code>ClientHandler</code> the
      * controller should use for its methods
-     * @see LoginHandler
+     * @see ClientHandler
      */
-    public ClientAppRegisterController(final LoginHandler loginHandler) {
-        handler = loginHandler;
+    @SuppressFBWarnings({"EI_EXPOSE_REP"}) // This is intentional
+    public ClientAppRegisterController(final ClientHandler clientHandler) {
+        this.handler = clientHandler;
     }
 
     /**
@@ -99,23 +106,43 @@ public class ClientAppRegisterController {
      * button interaction
      * @throws IOException if the <code>goBack</code> method encounters an
      * error when loading the fxml file of the user login scene or an error
-     * occurs when getting user data from the <code>LoginHandler</code>
+     * occurs when getting user data from the <code>ClientHandler</code>
      * object of the current context
      * @see ClientAppRegisterController#goBack
-     * @see LoginHandler
+     * @see ClientHandler
      */
     @FXML
     private void handleRegisterUser(
             final ActionEvent event) throws IOException {
-        try {
-            String username = usernameField.getText();
-            String password = passwordField.getText();
-            String confirmPassword = confirmPasswordField.getText();
-            handler.newUser(username, password, confirmPassword);
-            goBack();
-        } catch (IllegalArgumentException e) {
-            errorText.setText(e.getMessage());
-        }
+        final String username = usernameField.getText();
+        final String password = passwordField.getText();
+        final String confirmPassword = confirmPasswordField.getText();
+
+        registerUserButton.setDisable(true);
+        errorText.setText("");
+
+        CompletableFuture.supplyAsync(() -> {
+            try {
+                handler.register(username, password, confirmPassword);
+            } catch (IOException | ProblemResponseException ex) {
+                Platform.runLater(() -> errorText.setText(ex.getMessage()));
+                return false;
+            }
+            return true;
+        }, AppExecutor.IO).thenAccept(success -> {
+            if (success) {
+                Platform.runLater(() -> {
+                    try {
+                        goBack();
+                    } catch (IOException ex) {
+                        Platform.runLater(
+                            () -> errorText.setText(ex.getMessage()));
+                    }
+                });
+            }
+        }).whenComplete((ok, ex) -> {
+            Platform.runLater(() -> registerUserButton.setDisable(false));
+        });
     }
 
     /**
