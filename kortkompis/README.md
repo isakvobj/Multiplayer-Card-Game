@@ -1,58 +1,15 @@
-# App description
+# Playing Kortkompis
 
-The app "Kortkompis" will be an online card game platform, where users will have the possibility of playing cards with friends and enjoing competitive features. The first card game we currently are in progress of implementing is *Shithead* or *Idiot* in norwegian.
+In *Idiot*, players take turns playing cards onto a shared pile. Each player can see their own hand. When a player cannot make a legal move, they pick up the pile. The goal is to get rid of all your cards.
 
-## Shithead
+![Early interface sketch showing four players around the card table](../docs/assets/screenshot.png)
 
-In *Shithead* players take turns placing cards according to specific rules. The goal is to get rid of all their cards. Kortkompis must therefore have logic that enforces these rules and handles edge cases and turns. 
+*Early interface sketch showing a player's hand, the draw pile and the shared pile.*
 
-To try to recreate the physical card play ecxperience, the game interface of *Shithead* wil present a table with different card piles. Each player will see their own hand, with up to four players supported per match. This is illustrated in the screenshot below:
+## From lobby to game
 
-<p align="center">
-  <img src="../docs/assets/screenshot.png?raw=true" alt="Screenshot" width="500">
-</p>
+1. Register or sign in, then create a lobby or join an existing one.
+2. The lobby owner starts the game.
+3. The client sends each move to the server, which checks the rules and supplies the updated player view.
 
-*Sketch of a potential in-game screen during a match of shithead. Here it is oystberns turn. If he cant place an allowed card on the main pile he needs to draw the whole pile*
-
-
-## Player progression and ranking system
-
-Kortkompis will include systems for player progression, profiles and rankings to support both casual social play and more competitive gameplay. These systems make it easy to play with friends, follow your own progress, and compare performance against others over time.
-
-
-________________________________________________________________________________________________________________________________________________________________________
-To keep track of the functionality we need to add, we have created [user stories](https://git.ntnu.no/IT1901-2025-groups/gr2510/pull/docs/user-stories.md) which describe specific use cases of the app we want to support.
-_____________________________________________________________________________________________________________________________________________________________________
-
-
-## Architecture
-
-This architecture diagram illustrates the three main layers of the application:
-the presentation layer, the application layer, and the data layer.
-
-The application is currently only client-based. The presentation layer is
-currently a client based on
-JavaFX ([kortkompis-client-ui](kortkompis-client-ui)). The application layer
-contains
-the core business logic and rules of the
-application ([kortkompis-client-core](kortkompis-client-core)). The data layer
-is responsible for data
-persistence ([kortkompis-client-persistence](kortkompis-client-persistence)) and
-implements interfaces defined in the application layer.
-
-The application layer is designed to be extensible and UI-agnostic, allow for
-migrating to a client-server model in the future.
-
-The diagram below illustrates a high-level overview of the client architecture:
-
-```mermaid
-graph TD
-    A[Client UI]
-    B[Client Core]
-    C[Client Persistence]
-    A -->|Uses| B
-    A -->|Initializes| C
-    B -->|Responds to| A
-    B -->|Interacts with| C
-    C -->|Provides data to| B    
-```
+See the [sequence diagram](../docs/release3/sequence-diagram.md) for the request flow and the [main README](../README.md) for build instructions. The original [user stories](../docs/user-stories.md) also describe planned features.

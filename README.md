@@ -1,51 +1,38 @@
-# IT1901 - Group 10
+# Kortkompis
 
-[Open repository in eclipse che](https://che.stud.ntnu.no/#https://git.ntnu.no/IT1901-2025-groups/gr2510.git?new)
+Play the Norwegian card game *Idiot* with up to four players. Create a lobby, invite friends to join and take turns trying to empty your hand. Our IT1901 team built Kortkompis in autumn 2025 using JavaFX, Quarkus and PostgreSQL.
 
-This repository contains our project work for IT1901 in fall 2025. The goal is to develop an application called **Kortkompis**, using a client-server architecture with shared domain logic. 
+[Game overview and interface sketch](kortkompis/README.md) · [User stories](docs/user-stories.md) · [Client–server sequence diagram](docs/release3/sequence-diagram.md)
 
-For more information about the application, visit [project README.md](kortkompis\README.md)
+## Architecture
 
-## Repository structure 
-- `.github/` – GitHub configuration files and workflows(mostly templates).
-- `.vscode/` – workspace settings for VS Code.
-- `docs/` – project documentation.
-  - `assets/` – documentation resources.
-  - `release1/` – documentation for the first delivery.
-  - `release2/` – documentation for the second delivery.
-  - `user-stories.md` – user stories.
-- `kortkompis/` – the coding project, set up as a Maven multi-module project.
-  - `kortkompis-client-core/` – the application layer (domain logic, models, utilities).
-  - `kortkompis-client-persistence/` – the data layer responsible for data.
-  - `kortkompis-client-ui/` – the presentation layer (JavaFX GUI).
-  - `checkstyle-suppressions.xml` – rules for code-style suppression.
-  - `pom.xml` – Maven parent configuration for all kortompis modules.
-  - `README.md` – project readme.
-- `.editorconfig` – shared code-style configuration. 
-- `.gitignore` – configuration for excluded files. 
-- `devfile.yaml` – Eclipse Che workspace configuration.
-- `README.md` – this file.
+The JavaFX client sends moves to the REST API. The server applies the game rules and returns the state each player can see.
 
-## Requirements
-- **Java**: version 21 or higher (tested with 23.0.1)
-- **Maven**: version 3.9 or higher (tested with 3.9.11) 
-- **Docker**: Docker Engine API-compatible container runtime (tested with Docker Engine on Linux and OrbStack on macOS)
-- Additional dependencies are specified in each module’s `pom.xml`
+| Maven module | Responsibility |
+| --- | --- |
+| [Client UI](kortkompis/kortkompis-client-ui) | JavaFX screens for accounts, lobbies and gameplay |
+| [Client core](kortkompis/kortkompis-client-core) | Communication with the REST API |
+| [Common](kortkompis/kortkompis-common) | Shared request and response types |
+| [Server](kortkompis/kortkompis-server) | REST endpoints, application services and persistence |
+| [Server core](kortkompis/kortkompis-server-core) | Card game rules and state transitions |
 
-## Build and Run
-The project is configured with **Maven**. From the `kortkompis/` root folder:
+See the [class diagram](docs/release3/class-diagram.md) and [package diagram](docs/release3/package-diagram.md) for more detail.
 
-```bash
+## Build and run
+
+Use Java 21, Maven 3.9 or later and a running Docker-compatible container runtime. From the repository root, build the modules and start the server.
+
+```sh
+cd kortkompis
 mvn install
-
-# Run the client application:
-mvn javafx:run -f kortkompis-client-ui/pom.xml
-
-# Run the REST API
 mvn quarkus:dev -pl kortkompis-server
-
-# Run tests:
-mvn verify
 ```
 
-The Swagger UI for the REST API will be available at http://localhost:8080/q/swagger-ui/
+Open a second terminal at the repository root to start the client.
+
+```sh
+cd kortkompis
+mvn javafx:run -f kortkompis-client-ui/pom.xml
+```
+
+The server exposes [Swagger UI](http://localhost:8080/q/swagger-ui/) in development mode. Run `mvn verify` from the `kortkompis` directory to check the project.
